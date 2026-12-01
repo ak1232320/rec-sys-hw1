@@ -3,7 +3,7 @@
 <div class="meta">
 Student: Aleksei Kosychev &nbsp;&nbsp; Team: name (A. Kosychev, K. Patrushev, M. Starchenko) &nbsp;&nbsp; Date: 2026-12-02<br>
 Email: amkosychev@edu.hse.ru &nbsp;&nbsp; Repository: https://github.com/ak1232320/rec-sys-hw1 (folder <code>hw-module-2-3</code>)<br>
-Experiment commit: <code>EXP_COMMIT</code> &nbsp;&nbsp; Assignment: Session 3 / Homework 3 — Test Your Project Idea (development results, not benchmark scores)
+Experiment commit: <code>2b711ad</code> &nbsp;&nbsp; Assignment: Session 3 / Homework 3 — Test Your Project Idea (development results, not benchmark scores)
 </div>
 
 ## Abstract
