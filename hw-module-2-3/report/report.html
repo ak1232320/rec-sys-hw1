@@ -1,0 +1,635 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Session 3 report — Aleksei Kosychev</title><style>
+@page { size: A4; }
+body { font-family: 'Times New Roman', Times, serif; font-size: 9.4pt; line-height: 1.17; color: #111; }
+h1 { font-size: 14pt; text-align: center; margin: 0 0 5px; line-height: 1.18; }
+.meta { text-align: center; font-style: italic; font-size: 9pt; margin-bottom: 8px; }
+h2 { font-size: 11pt; margin: 9px 0 3px; color: #1f3b63; border-bottom: 1px solid #c9d3e0; }
+h3 { font-size: 9.8pt; margin: 7px 0 2px; break-after: avoid; }
+p { margin: 2px 0 4px; text-align: justify; }
+ul, ol { margin: 2px 0 4px; padding-left: 16px; }
+li { margin: 1px 0; }
+blockquote { margin: 3px 12px; padding: 2px 8px; border-left: 3px solid #1f3b63; background: #f2f4f7; }
+code { font-family: Consolas, 'Courier New', monospace; font-size: 8.2pt; background: #f2f4f7; padding: 0 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 8.2pt; margin: 3px 0 5px; }
+tr, .keep, figure { break-inside: avoid; }
+th, td { border: 1px solid #8fa3bf; padding: 1px 4px; text-align: left; vertical-align: top; }
+th { background: #dde6f2; }
+figure { margin: 4px 0 6px; text-align: center; }
+figure img { width: 100%; }
+figcaption { font-size: 8.4pt; text-align: justify; }
+.todo { background: #fff3b0; border: 1px solid #e0b000; padding: 3px 6px; margin: 4px 0; }
+.draft { background: #fde2e1; border: 1px solid #d9534f; padding: 3px 6px; margin: 0 0 6px;
+         text-align: center; font-size: 8.6pt; }
+</style></head>
+<body><h1>A Popularity Prior Makes an LLM-Embedding Fill Safe, Not Better: A Tuned-then-Tested Encoder Study on FAR-Trans</h1>
+<div class="meta">
+Student: Aleksei Kosychev &nbsp;&nbsp; Team: name (A. Kosychev, K. Patrushev, M. Starchenko) &nbsp;&nbsp; Date: 2026-12-02<br>
+Email: amkosychev@edu.hse.ru &nbsp;&nbsp; Repository: https://github.com/ak1232320/rec-sys-hw1 (folder <code>hw-module-2-3</code>)<br>
+Experiment commit: <code>EXP_COMMIT</code> &nbsp;&nbsp; Assignment: Session 3 / Homework 3 — Test Your Project Idea (development results, not benchmark scores)
+</div>
+
+<h2>Abstract</h2>
+<p>In HW2, frozen LLM text embeddings (Qwen3-Embedding-0.6B) of as-of asset metadata were the worst
+way to fill the Top-10 slots that the recency prefix of <code>latest_buy</code> leaves empty: the nearest
+neighbours were rarely bought assets. Here I run the pre-registered follow-up. The fill score
+becomes cosine + λ·log(1 + buyers), with λ chosen on three early quarterly cutoffs and tested on
+six later ones (79,113 warm user-windows). On the test cutoffs
+the LLM fill with the prior is +0.3% against the popularity fill in mean
+nDCG@10 over all warm users (0.0538 vs
+0.0537); the pure-cosine fill was -2.4%.
+The paired gain on labelled user-windows is
++0.0016 (customer-bootstrap 95% CI
+[+0.0012,
++0.0021]). An
+ablation that shuffles the LLM vectors across assets keeps the prior and removes the semantics; it
+falls back to the level of popularity, so the semantics carry the gain. Under the same rule,
+however, TF-IDF of the same text, the course's LLM-paraphrase view (re-run on Kaggle; it reproduces
+the published 0.0254) and the smaller non-LLM encoder mE5 all beat the LLM space. The prior makes
+the LLM fill safe; it does not make the LLM the right encoder.</p>
+<p><em>Index Terms</em> — financial asset recommendation, LLM text embeddings, popularity prior, ablation, FAR-Trans</p>
+<h2>1. Introduction</h2>
+<p><strong>Problem.</strong> Each evaluated FAR-Trans customer [1], [2] gets a Top-10 asset list, scored by binary
+nDCG@10 against the purchases in the next 30 days under the course's past-only protocol [3]. The
+provided <code>latest_buy</code> list is a <em>prefix</em> of the customer's own past buys (most recent first) and a
+<em>fill</em> of the most popular other assets. Only the fill can reach an asset new to the customer.
+I use the LLM as an <strong>Encoder</strong>: it changes how fill candidates are represented, nothing else.</p>
+<p><strong>Question (continued from Sessions 1–2).</strong></p>
+<blockquote>
+<p>Does adding a popularity prior to <strong>frozen LLM text embeddings of the as-of asset description</strong>,
+used only to fill the slots behind the unchanged <code>latest_buy</code> prefix, improve <strong>nDCG@10 on
+purchases in the next 30 days</strong> over <strong>the popularity fill</strong>, and does the LLM space beat a
+<strong>TF-IDF, a non-LLM dense and the course's LLM-paraphrase space under the same rule</strong>, for
+<strong>warm FAR-Trans customers</strong>?</p>
+</blockquote>
+<p><strong>What changed since HW2.</strong> HW2 answered the pure-cosine version negatively and diagnosed why: the
+LLM fill placed assets with a mean popularity rank near 200, while new purchases sit near rank 44.
+Its Discussion fixed the next experiment before any HW3 result: one extra term, λ·log(1 + buyers),
+λ chosen on the 2020-09 … 2021-03 cutoffs and tested on the six later ones, with the prefix, users,
+texts, model, revision and vectors unchanged. HW3 runs it and adds two things: an ablation that
+isolates what the LLM semantics contribute, and the provided LLM encoder of the course [3],
+re-run on Kaggle and evaluated both as published and as a fill space.</p>
+<p><strong>Contribution beyond the starter.</strong> (i) A tuned-then-tested popularity-aware embedding fill with
+matched spaces; (ii) a shuffled-vector ablation; (iii) a reproduction of the course's LLM-Rec
+encoder on different hardware, with a fallback count; (iv) a failure analysis of what the fill
+actually changes.</p>
+<p><strong>Place in the pipeline.</strong> history → <code>latest_buy</code> prefix (unchanged) → fill candidates = eligible
+assets not in the prefix → score = cos(profile, v) + λ·log(1 + buyers) → Top-10 → starter nDCG@10.</p>
+<h2>2. Related Work</h2>
+<table>
+<thead>
+<tr>
+<th>Study</th>
+<th>Method</th>
+<th>Evaluation</th>
+<th>Connection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sanz-Cruzado et al., 2024 [1]</td>
+<td>FAR-Trans release; classical FAR algorithms</td>
+<td>temporal split, investment transactions</td>
+<td>data and classical references</td>
+</tr>
+<tr>
+<td>Lyu et al., 2024, LLM-Rec [4]; course adaptation [3]</td>
+<td>LLM paraphrases item text, sparse retrieval over original + paraphrase</td>
+<td>course: 100 users, nDCG@10 0.0254</td>
+<td><strong>nearest prior work</strong>; reproduced here and used as a fill space</td>
+</tr>
+<tr>
+<td>Zhang et al., 2025, Qwen3 Embedding [6]; Wang et al., 2024, mE5 [7]</td>
+<td>LLM-based vs non-LLM text embedders</td>
+<td>MTEB retrieval</td>
+<td>the two dense spaces compared</td>
+</tr>
+<tr>
+<td>Steck, 2011 [8]</td>
+<td>accuracy vs item popularity</td>
+<td>offline accuracy is biased towards popular items</td>
+<td>why a long-tail fill loses nDCG and a prior can recover it</td>
+</tr>
+<tr>
+<td>Ji et al., 2020 [9]</td>
+<td>popularity baseline re-examined</td>
+<td>time-aware popularity, MovieLens</td>
+<td>popularity as a strong, time-dependent signal; my prior is as-of</td>
+</tr>
+</tbody>
+</table>
+<p>LLM-Rec changes the <em>text</em>; I keep the text and change the <em>space</em>, only in the fill slots, and add
+a prior. I found no study of a popularity-aware LLM-embedding fill behind a recency prefix on FAR-Trans.</p>
+<h2>3. Method</h2>
+<p><strong>Fill rule and tuning.</strong> For a user with history counts <em>h</em>, the profile is the count-weighted sum
+of the history vectors; a fill candidate <em>i</em> (eligible, not in the prefix) scores
+cos(profile, vᵢ) + λ·log(1 + buyersᵢ), where buyers is the starter's popularity (distinct customers
+who bought <em>i</em> before the cutoff). Ties break by the rounded score, then popularity rank. λ is chosen
+per space from a grid of 19 values (0 … 5) on the three <strong>tune</strong> cutoffs by the
+primary metric, mean nDCG@10 over all warm users; ties go to the smaller λ. All claims use the six
+<strong>test</strong> cutoffs 2021-06-01 … 2022-09-01 and the HW2 100-user sample (cutoff 2021-06-01, itself a
+test cutoff). Tune labels end by 2021-04-01, before the first test cutoff.</p>
+<p><strong>Arms.</strong> All fill arms keep the <code>latest_buy</code> prefix. <em>Main:</em> <code>llm_blend</code> (Qwen3-Embedding-0.6B,
+λ* = 0.75). <em>Component removed:</em> <code>llm_fill</code>, λ = 0 (HW2). <em>Ablation:</em>
+<code>shuffled_blend</code> — the same λ*, the same set of vectors, but permuted across asset texts (seed 0),
+so the prior, the score scale and the geometry stay and only the text-to-vector meaning is removed.
+<em>Matched controls under the same rule, each with its own tuned λ:</em> <code>tfidf_blend</code> (TF-IDF of the same
+text: the original-text CBF space), <code>e5_blend</code> (multilingual-e5-base, non-LLM), <code>para_blend</code> (the
+course LLM-Rec view: TF-IDF over the original JSON text and the Qwen3-1.7B paraphrase). <em>Full-list
+references:</em> the starter's four baselines and the course's <code>llmrec_encoder</code> and <code>original_text_cbf</code>,
+scored with the course's own functions.</p>
+<p><strong>Model inference.</strong> Asset vectors: Qwen3-Embedding-0.6B at <code>97b0c614…</code> and mE5-base at <code>83519381…</code>,
+computed once on a Kaggle T4 in HW2 (float32, L2-normalised; Qwen3 last-token pooling), reused
+unchanged. Paraphrases: the course's <code>runtime.py</code>, unchanged, run on Kaggle
+(Tesla T4, CUDA 13.0, torch 2.11.0+cu130,
+transformers 4.57.6 as pinned by the course) with Qwen/Qwen3-1.7B at
+<code>70d244cc…</code>: chat template, thinking off, greedy, ≤160 new tokens, bfloat16. One paraphrase per unique
+prompt (736 prompts cover the eligible assets of all nine cutoffs). A replay generator
+feeds them to the course's <code>encoder.py</code> functions locally, so no model is downloaded locally.</p>
+<p><strong>Fairness, failures and leakage.</strong> Users, cutoffs, eligibility, labels and nDCG@10 come from the
+unchanged starter. Users: all warm as-of customers per cutoff, never filtered by future purchases;
+unlabelled users count as zero. The 100-user protocol hash (<code>50efd4aeb415…</code>)
+equals HW2's; every cutoff's hash is saved. Paraphrases that break the course rule (empty or &gt; 40
+words) fall back to the source text, as the course does: 0 assets.
+A user with no usable history vector would get the popularity fill: 0
+cases. Tests: λ = 0 reproduces the HW2 fills exactly (all cutoffs and the 100 users), a huge λ is
+the popularity fill, the prefix is never changed, and deleting every CSV row dated on or after the
+cutoff leaves history, popularity and as-of asset rows identical, so the fill cannot see the future.</p>
+<h2>4. Experiments</h2>
+<h3>4.1 HW2 teaching setup: 100 users, cutoff 2021-06-01, 30 days</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th style="text-align: right;">Users</th>
+<th style="text-align: right;">Users with purchases</th>
+<th style="text-align: right;">nDCG@10 all users</th>
+<th style="text-align: right;">nDCG@10 nonempty</th>
+<th>Runtime (100 users)</th>
+<th style="text-align: right;">Failed cases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Popularity</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0.0286</td>
+<td style="text-align: right;">0.2599</td>
+<td>17.0 s (one starter run, all four)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>CBF</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0.0201</td>
+<td style="text-align: right;">0.1827</td>
+<td>17.0 s (one starter run, all four)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Latest buy</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0.0277</td>
+<td style="text-align: right;">0.2520</td>
+<td>17.0 s (one starter run, all four)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Latest buy or sell</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0.0271</td>
+<td style="text-align: right;">0.2464</td>
+<td>17.0 s (one starter run, all four)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Original-text TF-IDF CBF (course control)</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0.0235</td>
+<td style="text-align: right;">0.2140</td>
+<td>0.43 s</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>LLM-Rec encoder (course, Qwen3-1.7B paraphrase)</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0.0254</td>
+<td style="text-align: right;">0.2306</td>
+<td>0.69 s + 21 min paraphrasing 736 texts (T4, once)</td>
+<td style="text-align: right;">0 paraphrase fallbacks</td>
+</tr>
+<tr>
+<td><em>Same <code>latest_buy</code> prefix, fill changed:</em></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>LLM fill, λ = 0 (HW2)</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0.0294</td>
+<td style="text-align: right;">0.2672</td>
+<td>0.15 s</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td><strong>LLM fill + popularity prior — mine</strong></td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0.0277</td>
+<td style="text-align: right;">0.2520</td>
+<td>0.13 s + 10.3 s embedding (T4, once)</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Ablation: same, LLM vectors shuffled</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0.0277</td>
+<td style="text-align: right;">0.2520</td>
+<td>0.12 s</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>TF-IDF fill + prior (original text)</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0.0277</td>
+<td style="text-align: right;">0.2520</td>
+<td>0.12 s</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>mE5 fill + prior (non-LLM)</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0.0304</td>
+<td style="text-align: right;">0.2767</td>
+<td>0.11 s</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>LLM-Rec view fill + prior</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0.0277</td>
+<td style="text-align: right;">0.2520</td>
+<td>0.30 s</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>Runtime: local list generation for the 100 users (median of 5 runs; i5-13420H CPU, Python
+3.12.10, numpy 2.3.5); the one-off model inference on Kaggle is
+listed separately. With 11 labelled users one customer moves the all-user mean by up to 0.01, so
+this table cannot rank the methods; the prior removes HW2's one-customer LLM gain here (0.0294 → 0.0277).</p>
+<p><strong>Provided LLM comparison.</strong> Re-run on a Kaggle T4 (bfloat16 emulated; compute capability
+7.5), the course's LLM-Rec encoder gives
+0.0254 / 0.2306 against the
+published 0.0254 / 0.2306, and its original-text control 0.0235 /
+0.2140 against 0.0235 / 0.2140: reproduced to four
+decimals. No paraphrase broke the course rule, and 40 of 40 repeated prompts gave identical text.
+But 357 of
+736 "paraphrases" repeat the source JSON verbatim
+(mean token overlap with the source 0.82),
+so the LLM view adds little vocabulary. Both course methods rank the full list and stay far below
+<code>latest_buy</code> on the test cutoffs (§4.2).</p>
+<h3>4.2 Development: λ chosen on tune cutoffs, tested on six later ones</h3>
+<figure>
+<img src="fig_lambda.png">
+<figcaption><b>Figure 1.</b> Mean nDCG@10 over all warm users, % change against the popularity
+fill, as a function of λ. Dots: λ* chosen on the tune cutoffs (left) and carried unchanged to the
+test cutoffs (right). The shuffled ablation uses the LLM arm's λ*. Panels have their own y-scales.</figcaption>
+</figure>
+
+<p>7,700 of 79,113 test
+user-windows are labelled (10%). Values are macro means over the six
+cutoffs.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th style="text-align: right;">λ*</th>
+<th style="text-align: right;">nDCG@10 all warm (min–max over cutoffs)</th>
+<th style="text-align: right;">labelled</th>
+<th style="text-align: right;">with-new</th>
+<th style="text-align: right;">Cutoffs above latest buy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Popularity</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.0267 (0.0142–0.0518)</td>
+<td style="text-align: right;">0.2656</td>
+<td style="text-align: right;">0.1784</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td>CBF</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.0279 (0.0178–0.0470)</td>
+<td style="text-align: right;">0.2822</td>
+<td style="text-align: right;">0.1279</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td>Latest buy or sell</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.0529 (0.0367–0.0842)</td>
+<td style="text-align: right;">0.5392</td>
+<td style="text-align: right;">0.2448</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td>Original-text TF-IDF CBF (course control)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.0424 (0.0280–0.0690)</td>
+<td style="text-align: right;">0.4320</td>
+<td style="text-align: right;">0.1797</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td>LLM-Rec encoder (course, Qwen3-1.7B paraphrase)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.0430 (0.0284–0.0699)</td>
+<td style="text-align: right;">0.4381</td>
+<td style="text-align: right;">0.1847</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td><em>Same <code>latest_buy</code> prefix, fill changed:</em></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>Popularity fill (= Latest buy)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.0537 (0.0376–0.0843)</td>
+<td style="text-align: right;">0.5472</td>
+<td style="text-align: right;">0.2441</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>LLM fill, λ = 0 (HW2)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0523 (0.0368–0.0807)</td>
+<td style="text-align: right;">0.5350</td>
+<td style="text-align: right;">0.2104</td>
+<td style="text-align: right;">0/6</td>
+</tr>
+<tr>
+<td><strong>LLM fill + popularity prior — mine</strong></td>
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">0.0538 (0.0377–0.0847)</td>
+<td style="text-align: right;">0.5487</td>
+<td style="text-align: right;">0.2486</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td>Ablation: same, LLM vectors shuffled</td>
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">0.0537 (0.0376–0.0844)</td>
+<td style="text-align: right;">0.5476</td>
+<td style="text-align: right;">0.2456</td>
+<td style="text-align: right;">5/6</td>
+</tr>
+<tr>
+<td>TF-IDF fill + prior (original text)</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.0539 (0.0377–0.0848)</td>
+<td style="text-align: right;">0.5495</td>
+<td style="text-align: right;">0.2512</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td>mE5 fill + prior (non-LLM)</td>
+<td style="text-align: right;">0.03</td>
+<td style="text-align: right;">0.0543 (0.0383–0.0849)</td>
+<td style="text-align: right;">0.5538</td>
+<td style="text-align: right;">0.2614</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+<tr>
+<td>LLM-Rec view fill + prior</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.0539 (0.0377–0.0848)</td>
+<td style="text-align: right;">0.5493</td>
+<td style="text-align: right;">0.2504</td>
+<td style="text-align: right;">6/6</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Paired on test labelled user-windows</th>
+<th style="text-align: right;">Better</th>
+<th style="text-align: right;">Worse</th>
+<th style="text-align: right;">Mean diff.</th>
+<th>95% CI (customer bootstrap)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>llm_blend</code> − <code>pop_fill</code></td>
+<td style="text-align: right;">167</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">+0.0016</td>
+<td>[+0.0012, +0.0021]</td>
+</tr>
+<tr>
+<td><code>llm_blend</code> − <code>shuffled_blend</code></td>
+<td style="text-align: right;">194</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">+0.0013</td>
+<td>[+0.0007, +0.0019]</td>
+</tr>
+<tr>
+<td><code>llm_blend</code> − <code>llm_fill</code></td>
+<td style="text-align: right;">511</td>
+<td style="text-align: right;">119</td>
+<td style="text-align: right;">+0.0152</td>
+<td>[+0.0132, +0.0174]</td>
+</tr>
+<tr>
+<td><code>llm_blend</code> − <code>tfidf_blend</code></td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">189</td>
+<td style="text-align: right;">-0.0008</td>
+<td>[-0.0014, -0.0003]</td>
+</tr>
+<tr>
+<td><code>llm_blend</code> − <code>e5_blend</code></td>
+<td style="text-align: right;">170</td>
+<td style="text-align: right;">378</td>
+<td style="text-align: right;">-0.0048</td>
+<td>[-0.0061, -0.0036]</td>
+</tr>
+<tr>
+<td><code>llm_blend</code> − <code>para_blend</code></td>
+<td style="text-align: right;">135</td>
+<td style="text-align: right;">188</td>
+<td style="text-align: right;">-0.0007</td>
+<td>[-0.0012, -0.0001]</td>
+</tr>
+<tr>
+<td><code>shuffled_blend</code> − <code>pop_fill</code></td>
+<td style="text-align: right;">125</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">+0.0003</td>
+<td>[-0.0002, +0.0008]</td>
+</tr>
+<tr>
+<td><code>tfidf_blend</code> − <code>pop_fill</code></td>
+<td style="text-align: right;">249</td>
+<td style="text-align: right;">119</td>
+<td style="text-align: right;">+0.0024</td>
+<td>[+0.0018, +0.0031]</td>
+</tr>
+<tr>
+<td><code>e5_blend</code> − <code>pop_fill</code></td>
+<td style="text-align: right;">424</td>
+<td style="text-align: right;">154</td>
+<td style="text-align: right;">+0.0064</td>
+<td>[+0.0051, +0.0077]</td>
+</tr>
+<tr>
+<td><code>para_blend</code> − <code>pop_fill</code></td>
+<td style="text-align: right;">251</td>
+<td style="text-align: right;">124</td>
+<td style="text-align: right;">+0.0023</td>
+<td>[+0.0016, +0.0030]</td>
+</tr>
+</tbody>
+</table>
+<p>Differences are on labelled user-windows (unlabelled ones are zero for every arm); the bootstrap
+resamples customers, so a customer seen at several cutoffs is one unit.</p>
+<p><strong>Main result.</strong> With the prior, the LLM fill moves from below the popularity fill
+(+0.0152 over the pure-cosine fill) to slightly above it,
+on 6 of 6 test cutoffs; the
+gain is small (167 windows better,
+27 worse). <strong>Ablation.</strong> With the vectors
+shuffled, the same rule is +0.0003
+against popularity, with an interval that includes zero: the gain comes from the LLM semantics, not
+from the prior or the score scale. <strong>Matched controls.</strong> Under the same rule, TF-IDF of the same text
+(+0.0024), the LLM-Rec view
+(+0.0023) and mE5
+(+0.0064) all gain more than the LLM
+space, and the differences to it are outside zero; mE5 is the best fill.</p>
+<h3>4.3 Failure analysis (test cutoffs; <code>outputs/main/diagnose.json</code>)</h3>
+<p><strong>It mostly changes nothing.</strong> Of 7,700 labelled test windows,
+4,681 have a free slot and 1,845
+also contain a new-to-user purchase. The LLM fill changes the list in
+3,591 windows, but nDCG@10 only in
+194: it mostly reorders popular assets. <strong>What it
+gains and loses.</strong> It moves 50 new purchases into the Top-10
+and pushes 7 out; the gained ones are mostly stocks with a median
+popularity rank of 9, and only
+4% share an issuer with a held asset. The
+HW2 mechanism (a sibling fund of a held fund) is not what the tuned fill exploits; the inserted assets
+have a mean popularity rank of 4.3 against
+4.2 for popularity. <strong>λ does not transfer
+well.</strong> The tune cutoffs choose λ* = 0.75 for the LLM space; on
+the test cutoffs λ = 0.1 would have given
+0.0542 instead of 0.0538
+(Figure 1). The tune curve is flat above λ ≈ 0.3, so the choice there is close to noise; mE5 is the
+only space whose λ* is also optimal on test.</p>
+<p><strong>Checks run by code (AI-performed).</strong> The starter's 58 and the course LLM baselines' 26 tests pass on
+the unchanged copies, and my 7 HW3 tests pass (the reused HW2 fill code has its own 20 tests). The four
+baselines and the course encoder equal the course's published values to four decimals.</p>
+<h2>5. Discussion</h2>
+<p><strong>Answer.</strong> A popularity prior turns the LLM-embedding fill from harmful into slightly helpful, and
+the shuffled ablation shows that the LLM semantics carry that small gain. But the question also
+asked whether the LLM space is the right one, and it is not: under the same rule, TF-IDF of the same
+text, the course's LLM-paraphrase view and a smaller non-LLM encoder all do better. For a product owner, the evidence does not justify LLM
+embedding infrastructure for this fill; mE5 with the prior is the better candidate to carry forward.</p>
+<p><strong>Team discussion and individual contribution.</strong> <em>Documented before HW3:</em> all three HW2 solutions are
+in the team repository [5]. Starchenko reorders the customer's own past assets: Qwen3-1.7B mostly
+echoes the order in which the prompt lists them, and a logistic regression (LR) on the same facts is
+better. Patrushev builds a hybrid, an encoder fill plus a Qwen3-1.7B ranker over past and new assets;
+on all 10,404 warm users of 2021-06-01 his encoder fill is 0.0524 against 0.0526 for <code>latest_buy</code>,
+the same direction as my HW2 result. My HW2 merge of Starchenko's and my solutions proposed LR prefix
++ popularity fill with no LLM component, and Patrushev's report states that his results support it.
+<em>What HW3 adds for the team pipeline.</em> The prefix and the fill occupy disjoint positions, so their
+effects add exactly (identity tested on real lists in HW2); combining Starchenko's LR prefix
+(Session 1 code, trained before 2020-07) with my fills on the six test cutoffs gives (macro nDCG@10,
+all warm users):</p>
+<table>
+<thead>
+<tr>
+<th>Prefix (Starchenko) ↓ / fill (mine) →</th>
+<th style="text-align: right;">popularity fill</th>
+<th style="text-align: right;">LLM + prior (mine)</th>
+<th style="text-align: right;">TF-IDF + prior</th>
+<th style="text-align: right;">mE5 + prior</th>
+<th style="text-align: right;">LLM-Rec view + prior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recency (= <code>latest_buy</code>)</td>
+<td style="text-align: right;">0.0537</td>
+<td style="text-align: right;">0.0538</td>
+<td style="text-align: right;">0.0539</td>
+<td style="text-align: right;">0.0543</td>
+<td style="text-align: right;">0.0539</td>
+</tr>
+<tr>
+<td>Logistic regression</td>
+<td style="text-align: right;">0.0544</td>
+<td style="text-align: right;">0.0545</td>
+<td style="text-align: right;">0.0546</td>
+<td style="text-align: right;">0.0550</td>
+<td style="text-align: right;">0.0546</td>
+</tr>
+</tbody>
+</table>
+<div class="todo">TODO (after the HW3 merge with Starchenko and Patrushev): which prefix and fill the team
+adopts (the mE5 prior fill is the strongest candidate here), whether the final method keeps an LLM
+component, and how Patrushev's ranker is evaluated (his HW2 labelled sample of 60 customers is
+selected by future purchases, which HW3 rules out for comparisons).</div>
+
+<p><em>My contribution (individual):</em> everything in <code>hw-module-2-3</code>: the blend rule and tuning protocol,
+the ablation, the Kaggle reproduction of the course encoder, the evaluation, the failure analysis,
+the tests and the team combination script. <em>Shared:</em> the course starter and baselines, the
+development protocol; the LR-prefix numbers are Starchenko's.</p>
+<p><strong>Threats to validity.</strong> One LLM embedder and one text template; λ chosen on only three cutoffs and
+the tune curve is flat near λ*; a fixed form of the prior (log of buyers); one institution, 2020–2022;
+the bootstrap clusters customers but not cutoffs. Paraphrases were generated on a T4, not the course's
+GPU. No suitability, return or profit claim is made.</p>
+<p><strong>Next step.</strong> Fix λ by a rule that does not depend on the flat region (e.g. the smallest λ within one
+standard error of the tune optimum) and test the mE5 and LLM fills behind the team's LR prefix.</p>
+<h2>6. AI Usage Disclosure</h2>
+<p><strong>Tool.</strong> Claude Code (model Claude Opus 5.5, Anthropic) in VS Code; the native session export is
+submitted as <code>kosychev_session3_session.json</code>. <strong>What the AI did:</strong> it read the course repository and
+the HW3 statement, wrote all code in <code>src/</code>, <code>kaggle/</code>, <code>tests/</code> and <code>report/</code>, pushed and ran the
+Kaggle notebook through the API with my approval, ran the experiments and checks, and drafted this
+report. <strong>My decisions:</strong> reproduce the course encoder on Kaggle rather than cite it; no model is run
+on my laptop.</p>
+<div class="todo">TODO — What I personally verified: to be written only after I do the checks in
+<code>manual/CHECKLIST.md</code>.</div>
+
+<h2>References</h2>
+<p>[1] J. Sanz-Cruzado, N. Droukas, and R. McCreadie, "FAR-Trans: An Investment Dataset for Financial Asset Recommendation," in <em>Proc. IJCAI-24 Workshop on Recommender Systems in Finance (Fin-RecSys)</em>, Jeju, 2024. [Online]. Available: https://arxiv.org/abs/2407.08692</p>
+<p>[2] University of Glasgow, "FAR-Trans dataset," research data repository. [Online]. Available: https://researchdata.gla.ac.uk/1658/</p>
+<p>[3] S. Jin, "RecSys-LLMs: FAR-Trans starter and LLM baselines (project/far-trans, project/far-trans-llm)," GitHub, commit 86df0e8, 2026. [Online]. Available: https://github.com/dryjins/RecSys-LLMs</p>
+<p>[4] H. Lyu, S. Jiang, H. Zeng, Y. Xia, Q. Wang, S. Zhang, R. Chen, C. Leung, J. Tang, and J. Luo, "LLM-Rec: Personalized Recommendation via Prompting Large Language Models," in <em>Findings of NAACL</em>, 2024. [Online]. Available: https://arxiv.org/abs/2307.15780</p>
+<p>[5] M. Starchenko and K. Patrushev, Session 2 reports, team "name," 2026, branches <code>starchenko/session2-prefix-rerank</code> (commit bb64f11) and <code>patrushev/session2</code> (commit 7d2dbc8) of https://github.com/ak1232320/rec-sys-hw1</p>
+<p>[6] Y. Zhang, M. Li, D. Long, X. Zhang, H. Lin, B. Yang, P. Xie, A. Yang, D. Liu, J. Lin, F. Huang, and J. Zhou, "Qwen3 Embedding: Advancing Text Embedding and Reranking Through Foundation Models," arXiv:2506.05176, 2025. [Online]. Available: https://arxiv.org/abs/2506.05176</p>
+<p>[7] L. Wang, N. Yang, X. Huang, L. Yang, R. Majumder, and F. Wei, "Multilingual E5 Text Embeddings: A Technical Report," arXiv:2402.05672, 2024. [Online]. Available: https://arxiv.org/abs/2402.05672</p>
+<p>[8] H. Steck, "Item Popularity and Recommendation Accuracy," in <em>Proc. 5th ACM Conf. Recommender Systems (RecSys)</em>, 2011, pp. 125–132. doi: 10.1145/2043932.2043957</p>
+<p>[9] Y. Ji, A. Sun, J. Zhang, and C. Li, "A Re-visit of the Popularity Baseline in Recommender Systems," in <em>Proc. 43rd Int. ACM SIGIR Conf.</em>, 2020, pp. 1749–1752. [Online]. Available: https://arxiv.org/abs/2005.13829</p></body></html>

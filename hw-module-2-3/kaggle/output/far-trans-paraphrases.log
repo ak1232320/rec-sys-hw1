@@ -1,0 +1,73 @@
+[{"stream_name":"stdout","time":18.31142325,"data":"pip 0 ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stdout","time":18.311477475,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stdout","time":18.311483834,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stdout","time":18.311487567,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stdout","time":18.311491205,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stdout","time":18.311494756,"data":"\n"}
+,{"stream_name":"stdout","time":28.73132608,"data":"{\"python\": \"3.13.16\", \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\", \"torch\": \"2.11.0+cu130\", \"transformers\": \"4.57.6\", \"cuda\": \"13.0\", \"gpu\": \"Tesla T4\", \"compute_capability\": \"7.5\", \"bf16_supported_native\": false, \"pip_install_seconds\": 17.1}\n"}
+,{"stream_name":"stderr","time":37.75656824,"data":"`torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":53.283790641,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":53.283835591,"data":"I0000 00:00:1796161330.112265       7 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":66.343860865,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [00:08\u003c00:08,  8.09s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:08\u003c00:00,  4.04s/it]\n"}
+,{"stream_name":"stderr","time":80.689122852,"data":"\rLoading checkpoint shards:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rLoading checkpoint shards: 100%|██████████| 2/2 [00:00\u003c00:00, 39.99it/s]\n"}
+,{"stream_name":"stderr","time":82.024841429,"data":"The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.\n"}
+,{"stream_name":"stdout","time":172.489059009,"data":"50/736 90s\n"}
+,{"stream_name":"stdout","time":258.052994881,"data":"100/736 176s\n"}
+,{"stream_name":"stdout","time":340.960229381,"data":"150/736 259s\n"}
+,{"stream_name":"stdout","time":425.970340415,"data":"200/736 344s\n"}
+,{"stream_name":"stdout","time":508.064153766,"data":"250/736 426s\n"}
+,{"stream_name":"stdout","time":600.210803807,"data":"300/736 518s\n"}
+,{"stream_name":"stdout","time":682.823788822,"data":"350/736 601s\n"}
+,{"stream_name":"stdout","time":770.414820567,"data":"400/736 688s\n"}
+,{"stream_name":"stdout","time":851.729784479,"data":"450/736 770s\n"}
+,{"stream_name":"stdout","time":937.441595714,"data":"500/736 855s\n"}
+,{"stream_name":"stdout","time":1029.65962854,"data":"550/736 948s\n"}
+,{"stream_name":"stdout","time":1111.184649729,"data":"600/736 1029s\n"}
+,{"stream_name":"stdout","time":1198.365444012,"data":"650/736 1116s\n"}
+,{"stream_name":"stdout","time":1278.604699761,"data":"700/736 1197s\n"}
+,{"stream_name":"stdout","time":1413.322082152,"data":"{\n"}
+,{"stream_name":"stdout","time":1413.322121675,"data":" \"model\": \"Qwen/Qwen3-1.7B\",\n"}
+,{"stream_name":"stdout","time":1413.322127926,"data":" \"revision\": \"70d244cc86ccca08cf5af4e1e306ecf908b1ad5e\",\n"}
+,{"stream_name":"stdout","time":1413.322143864,"data":" \"generator_metadata\": {\n"}
+,{"stream_name":"stdout","time":1413.322171378,"data":"  \"model\": \"Qwen/Qwen3-1.7B\",\n"}
+,{"stream_name":"stdout","time":1413.322176081,"data":"  \"requested_revision\": \"70d244cc86ccca08cf5af4e1e306ecf908b1ad5e\",\n"}
+,{"stream_name":"stdout","time":1413.322179906,"data":"  \"resolved_revision\": \"70d244cc86ccca08cf5af4e1e306ecf908b1ad5e\",\n"}
+,{"stream_name":"stdout","time":1413.32218356,"data":"  \"device\": \"cuda\",\n"}
+,{"stream_name":"stdout","time":1413.322187106,"data":"  \"dtype\": \"torch.bfloat16\",\n"}
+,{"stream_name":"stdout","time":1413.322191012,"data":"  \"torch_version\": \"2.11.0+cu130\",\n"}
+,{"stream_name":"stdout","time":1413.322194626,"data":"  \"transformers_version\": \"4.57.6\",\n"}
+,{"stream_name":"stdout","time":1413.32219812,"data":"  \"tokenizer_class\": \"Qwen2TokenizerFast\",\n"}
+,{"stream_name":"stdout","time":1413.322201725,"data":"  \"do_sample\": false,\n"}
+,{"stream_name":"stdout","time":1413.322205769,"data":"  \"thinking\": false,\n"}
+,{"stream_name":"stdout","time":1413.322209312,"data":"  \"context_limit\": 8192\n"}
+,{"stream_name":"stdout","time":1413.32221294,"data":" },\n"}
+,{"stream_name":"stdout","time":1413.322216532,"data":" \"environment\": {\n"}
+,{"stream_name":"stdout","time":1413.322220468,"data":"  \"python\": \"3.13.16\",\n"}
+,{"stream_name":"stdout","time":1413.322224238,"data":"  \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\",\n"}
+,{"stream_name":"stdout","time":1413.322228044,"data":"  \"torch\": \"2.11.0+cu130\",\n"}
+,{"stream_name":"stdout","time":1413.322231774,"data":"  \"transformers\": \"4.57.6\",\n"}
+,{"stream_name":"stdout","time":1413.322235664,"data":"  \"cuda\": \"13.0\",\n"}
+,{"stream_name":"stdout","time":1413.322239309,"data":"  \"gpu\": \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":1413.322243024,"data":"  \"compute_capability\": \"7.5\",\n"}
+,{"stream_name":"stdout","time":1413.32224705,"data":"  \"bf16_supported_native\": false,\n"}
+,{"stream_name":"stdout","time":1413.322251104,"data":"  \"pip_install_seconds\": 17.1\n"}
+,{"stream_name":"stdout","time":1413.322254522,"data":" },\n"}
+,{"stream_name":"stdout","time":1413.32225812,"data":" \"max_new_tokens\": 160,\n"}
+,{"stream_name":"stdout","time":1413.322263137,"data":" \"prompts\": 736,\n"}
+,{"stream_name":"stdout","time":1413.322266948,"data":" \"runtime_py_sha256\": \"b807167090355b342bcab54bf39fed6c5a40bf7b74ffd7f1027768490333e5fd\",\n"}
+,{"stream_name":"stdout","time":1413.322271511,"data":" \"load_seconds\": 53.3,\n"}
+,{"stream_name":"stdout","time":1413.322275442,"data":" \"generation_seconds\": 1258.8,\n"}
+,{"stream_name":"stdout","time":1413.322279051,"data":" \"seconds_per_prompt\": 1.71,\n"}
+,{"stream_name":"stdout","time":1413.322283031,"data":" \"words_max\": 24,\n"}
+,{"stream_name":"stdout","time":1413.322286574,"data":" \"words_mean\": 14.831521739130435,\n"}
+,{"stream_name":"stdout","time":1413.322289961,"data":" \"outside_course_rule_1_to_40_words\": 0,\n"}
+,{"stream_name":"stdout","time":1413.322293443,"data":" \"repeat_sample\": 40,\n"}
+,{"stream_name":"stdout","time":1413.322296808,"data":" \"repeat_identical\": 40\n"}
+,{"stream_name":"stdout","time":1413.322300366,"data":"}\n"}
+,{"stream_name":"stderr","time":1420.367110735,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1420.3671671,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1420.602707195,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1420.60275978,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1421.472728002,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1422.001630949,"data":"[NbConvertApp] Writing 368524 bytes to __results__.html\n"}
+]

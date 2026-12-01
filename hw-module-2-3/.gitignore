@@ -1,0 +1,5 @@
+kaggle/kernel/
+outputs/tmp*/
+*.pptx
+photo_*.jpg
+outputs/main/windows.jsonl

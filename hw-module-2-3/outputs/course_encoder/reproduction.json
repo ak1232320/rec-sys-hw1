@@ -1,0 +1,79 @@
+{
+  "assets": 767,
+  "paraphrase_fallbacks": 0,
+  "paraphrase_echo_all_prompts": {
+    "prompts": 736,
+    "identical_to_source_json": 357,
+    "mean_token_jaccard_with_source": 0.8223803710487612
+  },
+  "published_source": "course/far-trans-llm/HW2_RESULTS.md (RTX 5070 Ti, bfloat16)",
+  "kaggle_gpu": "Tesla T4",
+  "comparison": {
+    "original_text_cbf": {
+      "ours": {
+        "ndcg_at_10": 0.023542084151329593,
+        "ndcg_at_10_nonempty": 0.21401894683026904
+      },
+      "published": {
+        "ndcg_at_10": 0.0235,
+        "ndcg_at_10_nonempty": 0.214
+      },
+      "equal_at_4_decimals": true
+    },
+    "llmrec_encoder": {
+      "ours": {
+        "ndcg_at_10": 0.025368547399938112,
+        "ndcg_at_10_nonempty": 0.23062315818125556
+      },
+      "published": {
+        "ndcg_at_10": 0.0254,
+        "ndcg_at_10_nonempty": 0.2306
+      },
+      "equal_at_4_decimals": true
+    },
+    "popularity": {
+      "ours": {
+        "ndcg_at_10": 0.028590012799467643,
+        "ndcg_at_10_nonempty": 0.25990920726788763
+      },
+      "published": {
+        "ndcg_at_10": 0.0286,
+        "ndcg_at_10_nonempty": 0.2599
+      },
+      "equal_at_4_decimals": true
+    },
+    "cbf": {
+      "ours": {
+        "ndcg_at_10": 0.020100011736078574,
+        "ndcg_at_10_nonempty": 0.18272737941889614
+      },
+      "published": {
+        "ndcg_at_10": 0.0201,
+        "ndcg_at_10_nonempty": 0.1827
+      },
+      "equal_at_4_decimals": true
+    },
+    "latest_buy": {
+      "ours": {
+        "ndcg_at_10": 0.027722649787649066,
+        "ndcg_at_10_nonempty": 0.2520240889786279
+      },
+      "published": {
+        "ndcg_at_10": 0.0277,
+        "ndcg_at_10_nonempty": 0.252
+      },
+      "equal_at_4_decimals": true
+    },
+    "latest_buy_or_sell": {
+      "ours": {
+        "ndcg_at_10": 0.027107048693904026,
+        "ndcg_at_10_nonempty": 0.2464277153991275
+      },
+      "published": {
+        "ndcg_at_10": 0.0271,
+        "ndcg_at_10_nonempty": 0.2464
+      },
+      "equal_at_4_decimals": true
+    }
+  }
+}

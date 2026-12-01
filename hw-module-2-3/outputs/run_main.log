@@ -1,0 +1,26 @@
+2020-09-01 {'warm_users': 7125, 'labelled_users': 1131, 'labelled_with_new': 436, 'preparation_seconds': 23.91}
+2020-12-01 {'warm_users': 7790, 'labelled_users': 1633, 'labelled_with_new': 852, 'preparation_seconds': 26.19}
+2021-03-01 {'warm_users': 8293, 'labelled_users': 1699, 'labelled_with_new': 802, 'preparation_seconds': 26.57}
+2021-06-01 {'warm_users': 10404, 'labelled_users': 1178, 'labelled_with_new': 597, 'preparation_seconds': 20.98}
+2021-09-01 {'warm_users': 11894, 'labelled_users': 1316, 'labelled_with_new': 656, 'preparation_seconds': 22.48}
+2021-12-01 {'warm_users': 13258, 'labelled_users': 966, 'labelled_with_new': 383, 'preparation_seconds': 20.45}
+2022-03-01 {'warm_users': 14156, 'labelled_users': 1961, 'labelled_with_new': 723, 'preparation_seconds': 26.75}
+2022-06-01 {'warm_users': 14475, 'labelled_users': 1268, 'labelled_with_new': 338, 'preparation_seconds': 22.25}
+2022-09-01 {'warm_users': 14926, 'labelled_users': 1011, 'labelled_with_new': 264, 'preparation_seconds': 22.02}
+lambda*: {'llm_blend': 0.75, 'shuffled_blend': 0.75, 'tfidf_blend': 0.5, 'e5_blend': 0.03, 'para_blend': 0.5}
+  popularity           test all-warm 0.0267  labelled 0.2656  with-new 0.1784
+  cbf                  test all-warm 0.0279  labelled 0.2822  with-new 0.1279
+  latest_buy           test all-warm 0.0537  labelled 0.5472  with-new 0.2441
+  latest_buy_or_sell   test all-warm 0.0529  labelled 0.5392  with-new 0.2448
+  pop_fill             test all-warm 0.0537  labelled 0.5472  with-new 0.2441
+  llm_fill             test all-warm 0.0523  labelled 0.5350  with-new 0.2104
+  llm_blend            test all-warm 0.0538  labelled 0.5487  with-new 0.2486
+  shuffled_blend       test all-warm 0.0537  labelled 0.5476  with-new 0.2456
+  tfidf_blend          test all-warm 0.0539  labelled 0.5495  with-new 0.2512
+  e5_blend             test all-warm 0.0543  labelled 0.5538  with-new 0.2614
+  para_blend           test all-warm 0.0539  labelled 0.5493  with-new 0.2504
+  original_text_cbf    test all-warm 0.0424  labelled 0.4320  with-new 0.1797
+  llmrec_encoder       test all-warm 0.0430  labelled 0.4381  with-new 0.1847
+demo-100: {'popularity': 0.0286, 'cbf': 0.0201, 'latest_buy': 0.0277, 'latest_buy_or_sell': 0.0271, 'pop_fill': 0.0277, 'llm_fill': 0.0294, 'llm_blend': 0.0277, 'shuffled_blend': 0.0277, 'tfidf_blend': 0.0277, 'e5_blend': 0.0304, 'para_blend': 0.0277, 'original_text_cbf': 0.0235, 'llmrec_encoder': 0.0254}
+wrote C:\Users\Alex\Documents\rec-sys-hw1\hw-module-2-3\outputs\main in 575.5 s
+EXIT=0

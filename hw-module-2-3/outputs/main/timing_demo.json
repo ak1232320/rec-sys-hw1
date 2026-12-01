@@ -1,0 +1,23 @@
+{
+  "users": 100,
+  "repeats": 5,
+  "statistic": "median wall-clock seconds",
+  "data_and_baseline_inputs_seconds": 15.432377399876714,
+  "vector_spaces_seconds": 0.2885278998874128,
+  "list_generation_seconds": {
+    "llm_fill": 0.14628009987063706,
+    "llm_blend": 0.13340880000032485,
+    "shuffled_blend": 0.11617109994404018,
+    "tfidf_blend": 0.12241979991085827,
+    "e5_blend": 0.10675289994105697,
+    "para_blend": 0.30480280006304383,
+    "original_text_cbf": 0.4263009999413043,
+    "llmrec_encoder": 0.6907695000991225
+  },
+  "machine": {
+    "python": "3.12.10",
+    "numpy": "2.3.5",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel"
+  }
+}

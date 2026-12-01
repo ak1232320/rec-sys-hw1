@@ -1,0 +1,195 @@
+{
+  "lambda": 0.75,
+  "coverage_test": {
+    "labelled_windows": 7700,
+    "with_free_slot": 4681,
+    "with_new": 2961,
+    "with_new_and_free_slot": 1845,
+    "list_differs_from_latest_buy": 3591,
+    "ndcg_differs_from_latest_buy": 194
+  },
+  "new_purchases_gained_by_blend": {
+    "n": 50,
+    "category": {
+      "Stock": 47,
+      "MTF": 2,
+      "Bond": 1
+    },
+    "mean_pop_rank": 8.5,
+    "median_pop_rank": 9.0,
+    "share_issuer_with_held": 0.04
+  },
+  "new_purchases_lost_by_blend": {
+    "n": 7,
+    "category": {
+      "Stock": 6,
+      "Bond": 1
+    },
+    "mean_pop_rank": 8.714285714285714,
+    "median_pop_rank": 9.0,
+    "share_issuer_with_held": 0
+  },
+  "fill_mean_pop_rank_in_changed_windows": {
+    "pop_fill": 4.176764603616133,
+    "llm_blend": 4.3345792767732965
+  },
+  "lambda_transfer": {
+    "llm": {
+      "tuned_lambda": 0.75,
+      "test_optimal_lambda": 0.1,
+      "test_at_tuned": 0.05379898339837234,
+      "test_at_optimal": 0.05424344494101172,
+      "test_at_zero": 0.05233829227346343
+    },
+    "shuffled": {
+      "tuned_lambda": 5.0,
+      "test_optimal_lambda": 1.0,
+      "test_at_tuned": 0.05366808668766102,
+      "test_at_optimal": 0.05369396672395252,
+      "test_at_zero": 0.05181205126230937
+    },
+    "tfidf": {
+      "tuned_lambda": 0.5,
+      "test_optimal_lambda": 0.15,
+      "test_at_tuned": 0.05388020301645289,
+      "test_at_optimal": 0.054100265692969274,
+      "test_at_zero": 0.052813064563050155
+    },
+    "e5": {
+      "tuned_lambda": 0.03,
+      "test_optimal_lambda": 0.03,
+      "test_at_tuned": 0.05429787106837806,
+      "test_at_optimal": 0.05429787106837806,
+      "test_at_zero": 0.05314791687943652
+    },
+    "para": {
+      "tuned_lambda": 0.5,
+      "test_optimal_lambda": 0.2,
+      "test_at_tuned": 0.05386569524719769,
+      "test_at_optimal": 0.05407723275683099,
+      "test_at_zero": 0.052836158555132906
+    }
+  },
+  "worst_examples": [
+    {
+      "cutoff": "2022-06-01",
+      "user": "c4e79d00",
+      "diff": -0.3010299956639812,
+      "free": 8,
+      "held": [
+        "DELOS GREEK GROW-DOMEST BOND",
+        "PRODEA R.E.I.C. S.A."
+      ],
+      "bought_new": [
+        "ELVALHALCOR HELLENIC COPPER AND ALUMINIUM INDUSTRY S.A."
+      ],
+      "promoted": [
+        "PREMIA PROPERTIES SA"
+      ],
+      "dropped": [
+        "ELVALHALCOR HELLENIC COPPER AND ALUMINIUM INDUSTRY S.A."
+      ]
+    },
+    {
+      "cutoff": "2022-09-01",
+      "user": "0997942b",
+      "diff": -0.13565197343244778,
+      "free": 9,
+      "held": [
+        "MOTOR OIL HELLAS CORINTH REFINERIES SA"
+      ],
+      "bought_new": [
+        "HELLENIC TELECOM ORGANIZATION SA",
+        "ATHENS WATER SUPPLY AND SEWERAGE S.A.",
+        "OPAP SA"
+      ],
+      "promoted": [
+        "MOTOR OIL REFINERIES SA"
+      ],
+      "dropped": [
+        "OPAP SA"
+      ]
+    },
+    {
+      "cutoff": "2021-12-01",
+      "user": "84981aeb",
+      "diff": -0.1272666869077949,
+      "free": 7,
+      "held": [
+        "MOTOR OIL HELLAS CORINTH REFINERIES SA",
+        "PIRAEUS FINANCIAL HOLDINGS S.A.",
+        "PRODEA R.E.I.C. S.A."
+      ],
+      "bought_new": [
+        "ELLAKTOR S.A. (CR)",
+        "OPAP SA",
+        "PPC SA"
+      ],
+      "promoted": [
+        "MOTOR OIL REFINERIES SA"
+      ],
+      "dropped": [
+        "OPAP SA"
+      ]
+    }
+  ],
+  "best_examples": [
+    {
+      "cutoff": "2022-09-01",
+      "user": "a9a99606",
+      "diff": 0.3010299956639812,
+      "free": 3,
+      "held": [
+        "ALPHA SERVICES AND HOLDINGS S.A.",
+        "CORAL A.E. OIL AND CHEMICALS COMPANY",
+        "DHLOS BLUE CHIPS",
+        "DHLOS SMALL CAP"
+      ],
+      "bought_new": [
+        "MOTOR OIL HELLAS CORINTH REFINERIES SA"
+      ],
+      "promoted": [
+        "MOTOR OIL HELLAS CORINTH REFINERIES SA"
+      ],
+      "dropped": [
+        "PIRAEUS FINANCIAL HOLDINGS S.A."
+      ]
+    },
+    {
+      "cutoff": "2022-03-01",
+      "user": "4e772064",
+      "diff": 0.3010299956639812,
+      "free": 9,
+      "held": [
+        "MYTILINAIOS SA"
+      ],
+      "bought_new": [
+        "OPAP SA"
+      ],
+      "promoted": [
+        "OPAP SA"
+      ],
+      "dropped": [
+        "PREMIA PROPERTIES SA"
+      ]
+    },
+    {
+      "cutoff": "2022-03-01",
+      "user": "9f0648a4",
+      "diff": 0.3010299956639812,
+      "free": 9,
+      "held": [
+        "MYTILINAIOS SA"
+      ],
+      "bought_new": [
+        "OPAP SA"
+      ],
+      "promoted": [
+        "OPAP SA"
+      ],
+      "dropped": [
+        "PREMIA PROPERTIES SA"
+      ]
+    }
+  ]
+}

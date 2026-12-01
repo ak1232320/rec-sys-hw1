@@ -1,0 +1,158 @@
+{
+ "customer_id": "739E2AA7C5C7C270CC2F",
+ "cutoff": "2021-06-01",
+ "window_end_exclusive": "2021-07-01",
+ "lambda_star": 0.75,
+ "history_buy_counts": {
+  "GRS495003006": {
+   "count": 1,
+   "name": "AEGEAN AIRLINES"
+  },
+  "GRS282183003": {
+   "count": 1,
+   "name": "JUMBO S.A. (CR)"
+  },
+  "CH0198251305": {
+   "count": 1,
+   "name": "COCA COLA HELLENIC BOTTLING CO AG"
+  }
+ },
+ "prefix": [
+  "GRS495003006",
+  "GRS282183003",
+  "CH0198251305"
+ ],
+ "latest_buy_list": [
+  "GRS495003006",
+  "GRS282183003",
+  "CH0198251305",
+  "GRS003003035",
+  "GRS015003007",
+  "GRS014003032",
+  "GRC4261213D5",
+  "GRS323003012",
+  "GRS434003000",
+  "GRS393503008"
+ ],
+ "llm_blend_list": [
+  "GRS495003006",
+  "GRS282183003",
+  "CH0198251305",
+  "GRS003003035",
+  "GRS015003007",
+  "GRS014003032",
+  "GRS323003012",
+  "GRC4261213D5",
+  "GRS393503008",
+  "GRS419003009"
+ ],
+ "relevant_in_window": [
+  "GRS393503008"
+ ],
+ "ndcg_latest_buy": 0.2890648263178879,
+ "ndcg_llm_blend": 0.3010299956639812,
+ "assets_only_in_latest_buy": [
+  {
+   "isin": "GRS434003000",
+   "name": "PPC SA",
+   "category": "Stock",
+   "cosine": 0.646695,
+   "buyers_before_cutoff": 1183,
+   "log1p_buyers": 7.076654,
+   "score = cosine + lambda*log1p": 5.954186,
+   "popularity_rank_0_based": 5
+  }
+ ],
+ "assets_only_in_llm_blend": [
+  {
+   "isin": "GRS419003009",
+   "name": "OPAP SA",
+   "category": "Stock",
+   "cosine": 0.691609,
+   "buyers_before_cutoff": 1123,
+   "log1p_buyers": 7.024649,
+   "score = cosine + lambda*log1p": 5.960096,
+   "popularity_rank_0_based": 7
+  }
+ ],
+ "customer_transactions_raw": [
+  {
+   "timestamp": "2020-05-14",
+   "ISIN": "CH0198251305",
+   "transactionType": "Buy",
+   "transactionID": "7662426"
+  },
+  {
+   "timestamp": "2020-05-28",
+   "ISIN": "GRS282183003",
+   "transactionType": "Buy",
+   "transactionID": "7687932"
+  },
+  {
+   "timestamp": "2020-06-12",
+   "ISIN": "GRS495003006",
+   "transactionType": "Buy",
+   "transactionID": "7715843"
+  },
+  {
+   "timestamp": "2020-06-17",
+   "ISIN": "GRS282183003",
+   "transactionType": "Sell",
+   "transactionID": "7725504"
+  },
+  {
+   "timestamp": "2020-10-01",
+   "ISIN": "GRS495003006",
+   "transactionType": "Sell",
+   "transactionID": "7876529"
+  },
+  {
+   "timestamp": "2020-11-12",
+   "ISIN": "CH0198251305",
+   "transactionType": "Sell",
+   "transactionID": "7983646"
+  },
+  {
+   "timestamp": "2021-06-18",
+   "ISIN": "GRS393503008",
+   "transactionType": "Buy",
+   "transactionID": "9106212"
+  },
+  {
+   "timestamp": "2021-08-02",
+   "ISIN": "GRS245213004",
+   "transactionType": "Buy",
+   "transactionID": "9329635"
+  },
+  {
+   "timestamp": "2022-03-09",
+   "ISIN": "CH0198251305",
+   "transactionType": "Buy",
+   "transactionID": "10492490"
+  },
+  {
+   "timestamp": "2022-04-13",
+   "ISIN": "GRS393503008",
+   "transactionType": "Sell",
+   "transactionID": "10674371"
+  },
+  {
+   "timestamp": "2022-04-21",
+   "ISIN": "CH0198251305",
+   "transactionType": "Sell",
+   "transactionID": "10712417"
+  },
+  {
+   "timestamp": "2022-05-13",
+   "ISIN": "GRS245213004",
+   "transactionType": "Sell",
+   "transactionID": "10821418"
+  },
+  {
+   "timestamp": "2022-09-07",
+   "ISIN": "CH0198251305",
+   "transactionType": "Buy",
+   "transactionID": "11441643"
+  }
+ ]
+}

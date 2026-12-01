@@ -1,0 +1,48 @@
+{
+  "test_cutoffs": [
+    "2021-06-01",
+    "2021-09-01",
+    "2021-12-01",
+    "2022-03-01",
+    "2022-06-01",
+    "2022-09-01"
+  ],
+  "metric": "macro mean nDCG@10 over all warm users",
+  "check": "repeat_first == pop_fill (count and labelled nDCG) on every test cutoff",
+  "macro_all_warm": {
+    "recency": {
+      "pop_fill": 0.053650453833214116,
+      "llm_blend": 0.05379898339837234,
+      "tfidf_blend": 0.05388020301645289,
+      "e5_blend": 0.05429787106837806,
+      "para_blend": 0.05386569524719769,
+      "llm_fill": 0.05233829227346343
+    },
+    "lr": {
+      "pop_fill": 0.05436160808044934,
+      "llm_blend": 0.05451013764560756,
+      "tfidf_blend": 0.05459135726368811,
+      "e5_blend": 0.055009025315613275,
+      "para_blend": 0.0545768494944329,
+      "llm_fill": 0.05304944652069866
+    }
+  },
+  "cutoffs_above_latest_buy": {
+    "recency": {
+      "pop_fill": 0,
+      "llm_blend": 6,
+      "tfidf_blend": 6,
+      "e5_blend": 6,
+      "para_blend": 6,
+      "llm_fill": 0
+    },
+    "lr": {
+      "pop_fill": 5,
+      "llm_blend": 5,
+      "tfidf_blend": 5,
+      "e5_blend": 5,
+      "para_blend": 5,
+      "llm_fill": 3
+    }
+  }
+}
