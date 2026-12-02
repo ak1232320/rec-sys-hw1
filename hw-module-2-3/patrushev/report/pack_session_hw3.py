@@ -58,4 +58,6 @@ back = lzma.decompress(base64.b64decode(json.loads(out.read_text())["data"]))
 print("slice     :", f"lines {start + 1}-{len(lines)}", f"{len(part) / 1e6:.1f} MB", "sha256", sha(part))
 print("upload    :", out.name, f"{out.stat().st_size / 1e6:.1f} MB")
 print("roundtrip identical:", back == part)
-print("contains a Kaggle token pattern (KGAT_):", b"KGAT_" in part)
+import re  # a key is KGAT_ followed by a long run of letters/digits; bare mentions of the prefix are not keys
+print("token-like Kaggle keys (KGAT_ + 16 or more letters/digits):", len(re.findall(rb"KGAT_[A-Za-z0-9]{16,}", part)),
+      "| bare mentions of the prefix:", part.count(b"KGAT_"))
