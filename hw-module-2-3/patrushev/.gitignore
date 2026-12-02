@@ -1,3 +1,7 @@
-outputs/
+outputs/*
+!outputs/answers_*.jsonl
+!outputs/run_llm.log
+!outputs/run_llm_a100.log
 __pycache__/
 report/*.html
+report/*_session.json*

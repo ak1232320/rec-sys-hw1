@@ -1,0 +1,102 @@
+{
+  "set": "test",
+  "cutoffs": [
+    "2021-06-01",
+    "2021-09-01",
+    "2021-12-01",
+    "2022-03-01",
+    "2022-06-01",
+    "2022-09-01"
+  ],
+  "shortlist": 20,
+  "lambda_star": {
+    "llm": 0.75,
+    "e5": 0.03
+  },
+  "embedding_models": [
+    {
+      "key": "qwen3_embedding_0.6b",
+      "repo": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"
+    },
+    {
+      "key": "multilingual_e5_base",
+      "repo": "intfloat/multilingual-e5-base",
+      "revision": "835193815a3936a24a0ee7dc9e3d48c1fbb19c55"
+    }
+  ],
+  "blocks": [
+    {
+      "cutoff": "2021-06-01",
+      "end_exclusive": "2021-07-01",
+      "eligible_assets": 767,
+      "warm_users": 10404,
+      "labelled_users": 1178,
+      "windows": 1178,
+      "windows_with_free_slot": 726,
+      "protocol_hash_all_warm": "8645343ad810615aed56c65afaff9bf7d0ab4638fbd8005b4d6738b27016ab80",
+      "protocol_hash_demo_100": "50efd4aeb415ba6f0c66dd0793a7c2033cdc32a42b86b58eebbca3e81eaf3417",
+      "preparation_seconds": 3.35
+    },
+    {
+      "cutoff": "2021-09-01",
+      "end_exclusive": "2021-10-01",
+      "eligible_assets": 785,
+      "warm_users": 11894,
+      "labelled_users": 1316,
+      "windows": 1316,
+      "windows_with_free_slot": 804,
+      "protocol_hash_all_warm": "76e5a1160080c1d4e783d4bccc1d6ce3e2ed21c13a3fe836355efc5c0efd9fe3",
+      "protocol_hash_demo_100": "9a2cd569b285c6af66dfb01aec0816a906f760bd68a9fc1127c653228f76e7c2",
+      "preparation_seconds": 3.53
+    },
+    {
+      "cutoff": "2021-12-01",
+      "end_exclusive": "2021-12-31",
+      "eligible_assets": 786,
+      "warm_users": 13258,
+      "labelled_users": 966,
+      "windows": 966,
+      "windows_with_free_slot": 556,
+      "protocol_hash_all_warm": "93926bc2ee2e9a6026cb68b40537ed4c842ef167d6993c85e55d3dd5ca08aed2",
+      "protocol_hash_demo_100": "aa20cc998ee18d3f4503480977d3783e0eb9b77bbe695e00dcc2ce59eedb503e",
+      "preparation_seconds": 3.2
+    },
+    {
+      "cutoff": "2022-03-01",
+      "end_exclusive": "2022-03-31",
+      "eligible_assets": 791,
+      "warm_users": 14156,
+      "labelled_users": 1961,
+      "windows": 1961,
+      "windows_with_free_slot": 1311,
+      "protocol_hash_all_warm": "7cc5ec1ac93c1f1909710291696f271449ea99f314910f2ed74be193df047474",
+      "protocol_hash_demo_100": "d2d3934ed5248e7a130c7add9426bf8c2a8feff9aa1d7c278bbea8848955ff0e",
+      "preparation_seconds": 4.42
+    },
+    {
+      "cutoff": "2022-06-01",
+      "end_exclusive": "2022-07-01",
+      "eligible_assets": 795,
+      "warm_users": 14475,
+      "labelled_users": 1268,
+      "windows": 1268,
+      "windows_with_free_slot": 739,
+      "protocol_hash_all_warm": "5d173c78ceb6e9ca0d1cf040052ed59bcbccc2af592e217ee142e4c02b262e85",
+      "protocol_hash_demo_100": "ea678cde8f2209ac714a005e842ee6f680b36e24266856d7299a7e967e2e2959",
+      "preparation_seconds": 3.6
+    },
+    {
+      "cutoff": "2022-09-01",
+      "end_exclusive": "2022-10-01",
+      "eligible_assets": 802,
+      "warm_users": 14926,
+      "labelled_users": 1011,
+      "windows": 1011,
+      "windows_with_free_slot": 545,
+      "protocol_hash_all_warm": "4e85f920b5d019df20420fea9982252babc8f8e97852806e80b82ccd4b9d41a6",
+      "protocol_hash_demo_100": "915005fe8126ea3fd2b0181fcdabf0e4925486396d8e3d304ea5423d1b244722",
+      "preparation_seconds": 3.37
+    }
+  ]
+}

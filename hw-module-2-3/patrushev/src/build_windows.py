@@ -33,9 +33,9 @@ from run_main import blend_fill, protocol_hash, uhash     # Kosychev, hw-module-
 SETS = {'demo': (DEMO_CUTOFF,), 'pilot': (PILOT_CUTOFF,), 'test': tuple(TEST_CUTOFFS)}
 
 
-def build_cutoff(starter, cutoff, demo_mode, tables):
+def build_cutoff(starter, cutoff, demo_mode, tables, data_dir=DATA):
     t0 = time.perf_counter()
-    assets, profiles, history, truth, end, _ = starter.load_data(DATA, cutoff, HORIZON_DAYS)
+    assets, profiles, history, truth, end, _ = starter.load_data(data_dir, cutoff, HORIZON_DAYS)
     warm = starter.select_users(profiles, history, 'warm', 0, None)
     demo = starter.select_users(profiles, history, 'warm', DEMO_USERS, None)
     ids = sorted(assets)
@@ -50,7 +50,7 @@ def build_cutoff(starter, cutoff, demo_mode, tables):
     users = demo if demo_mode else [u for u in warm if relevant[u]]
     features = {i: starter.tokens(r) for i, r in assets.items()}
     contexts, base = starter.contexts_for(users, assets, profiles, history, features, pop, cutoff, 50, False)
-    events = starter.scan_recent_events(DATA, cutoff, assets)
+    events = starter.scan_recent_events(data_dir, cutoff, assets)
     recent = starter.recency_rankings(contexts, pop, events)
     mats = {}
     for name, key in (('llm', 'llm_fill'), ('e5', 'e5_fill')):
@@ -107,8 +107,8 @@ def build_cutoff(starter, cutoff, demo_mode, tables):
     block = {'cutoff': cutoff, 'end_exclusive': end, 'eligible_assets': len(ids), 'warm_users': len(warm),
              'labelled_users': sum(1 for u in warm if relevant[u]), 'windows': len(windows),
              'windows_with_free_slot': sum(w['free'] > 0 for w in windows),
-             'protocol_hash_all_warm': protocol_hash(starter, cutoff, warm, assets, end),
-             'protocol_hash_demo_100': protocol_hash(starter, cutoff, demo, assets, end),
+             'protocol_hash_all_warm': protocol_hash(starter, cutoff, warm, assets, end) if data_dir == DATA else None,
+             'protocol_hash_demo_100': protocol_hash(starter, cutoff, demo, assets, end) if data_dir == DATA else None,
              'preparation_seconds': round(time.perf_counter() - t0, 2)}
     return block, windows, labels
 

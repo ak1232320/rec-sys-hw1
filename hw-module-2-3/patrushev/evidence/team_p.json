@@ -1,0 +1,11 @@
+{
+  "name": "Name",
+  "members": "A. Kosychev, K. Patrushev, M. Starchenko",
+  "documented": "Before HW3 all three Session 2 solutions were in the team repository, and Kosychev's Session 2 merge proposed the logistic-regression (LR) prefix with the popularity fill and no LLM component. For HW3 the team agreed on the order of the work, so that each member continues from the previous one: Kosychev first, then Starchenko, then me (recorded in Starchenko's report [12]). Kosychev [11] found that a popularity prior makes his LLM-embedding fill safe and that the non-LLM mE5 space gives the best fill; Starchenko [12] found that the LLM reorders past assets by their listing order and recommends the LR prefix without an LLM. Both left open how my ranker is evaluated on the development protocol (my HW2 sample of 60 customers was selected by future purchases, which HW3 rules out) and whether the final method keeps an LLM component.",
+  "todo": "[to be completed by me after the team discussion of these results: what the team decided for the final submission (prefix, fill, LLM or not) and what stays open]",
+  "mine": "everything in hw-module-2-3/patrushev: the fill-ranker design and prompt, the protocol fixed before the test run, the windows builder on top of Kosychev's code, the MLX inference of all arms, the evaluation and failure analysis, the tests and this report (written with an AI assistant, Section 6).",
+  "shared": "the course starter and baselines; Kosychev's development protocol, fill code, embedding vectors and lambda*; Starchenko's LR prefix numbers, taken from Kosychev's team3.json.",
+  "hand_check": "[to be confirmed by me after recomputing this window by hand from the raw CSV]",
+  "verified": "[to be completed by me: only checks I actually did]",
+  "trusted": "[to be completed by me: what I took from the code and the AI without checking]"
+}

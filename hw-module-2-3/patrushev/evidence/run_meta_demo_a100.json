@@ -1,0 +1,26 @@
+{
+  "arms": {
+    "R_llm": {
+      "windows": 91,
+      "generation_seconds": 12.0
+    }
+  },
+  "model": "Qwen/Qwen3-1.7B",
+  "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "runtime": "mlx-lm batch_generate",
+  "versions": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "transformers": "5.25.0",
+    "numpy": "2.3.5"
+  },
+  "device": "Device(gpu, 0)",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "machine": "NVIDIA A100-SXM4-80GB, 81920 MiB, 580.178.04",
+  "decoding": "greedy (temp 0), thinking off",
+  "max_tokens": 96,
+  "batch": 32,
+  "completion_batch_size": 32,
+  "prefill_batch_size": 8,
+  "model_load_seconds": 3.6
+}

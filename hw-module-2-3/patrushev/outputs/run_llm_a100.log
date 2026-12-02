@@ -1,0 +1,519 @@
+########## A100 server: run_failed_fp8_headers.log
+start 15:29:17
+Traceback (most recent call last):
+  File "<gpu-dir>/run_llm_prompts.py", line 88, in <module>
+    main()
+  File "<gpu-dir>/run_llm_prompts.py", line 57, in main
+    res = batch_generate(model, tok, [ids[k] for k in chunk], max_tokens=args.max_tokens, sampler=sampler,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<gpu-dir>/.venv/lib/python3.12/site-packages/mlx_lm/generate.py", line 1995, in batch_generate
+    while responses := gen.next_generated():
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "<gpu-dir>/.venv/lib/python3.12/site-packages/mlx_lm/generate.py", line 1910, in next_generated
+    prompt_responses, generation_responses = self._next()
+                                             ^^^^^^^^^^^^
+  File "<gpu-dir>/.venv/lib/python3.12/site-packages/mlx_lm/generate.py", line 1886, in _next
+    self._prompt_batch.prompt(prompts)
+  File "<gpu-dir>/.venv/lib/python3.12/site-packages/mlx_lm/generate.py", line 1229, in prompt
+    mx.eval([c.state for c in self.prompt_cache])
+RuntimeError: Failed to compile kernel: <gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__floating_point/storage.h(137): error: incomplete type "__nv_fp8_e8m0" is not allowed
+      __nv_fp8_e8m0 __ret{};
+                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(356): error: function "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::min" returns incomplete type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type min() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(356): error: a constexpr function cannot have a nonliteral return type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type min() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__floating_point/storage.h(90): error: function "cuda::std::__4::__fp_from_storage<_Tp>(cuda::std::__4::__fp_storage_of_t<_Tp>) noexcept [with _Tp=__nv_fp8_e8m0]" returns incomplete type "__nv_fp8_e8m0"
+  [[nodiscard]] _CCCL_API constexpr _Tp __fp_from_storage(__fp_storage_of_t<_Tp> __v) noexcept
+                                        ^
+          detected during instantiation of "_Tp cuda::std::__4::__fp_from_storage<_Tp>(cuda::std::__4::__fp_storage_of_t<_Tp>) noexcept [with _Tp=__nv_fp8_e8m0]" at line 358 of <gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(358): error: function "cuda::std::__4::__fp_from_storage<_Tp>(cuda::std::__4::__fp_storage_of_t<_Tp>) noexcept [with _Tp=__nv_fp8_e8m0]" returns incomplete type "__nv_fp8_e8m0"
+      return _CUDA_VSTD::__fp_from_storage<__nv_fp8_e8m0>(uint8_t(0x00u));
+                                                         ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(360): error: function "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::max" returns incomplete type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type max() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(360): error: a constexpr function cannot have a nonliteral return type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type max() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(364): error: function "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::lowest" returns incomplete type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type lowest() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(364): error: a constexpr function cannot have a nonliteral return type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type lowest() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(372): error: function "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::epsilon" returns incomplete type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type epsilon() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(372): error: a constexpr function cannot have a nonliteral return type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type epsilon() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(376): error: function "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::round_error" returns incomplete type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type round_error() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(376): error: a constexpr function cannot have a nonliteral return type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type round_error() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(391): error: function "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::infinity" returns incomplete type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type infinity() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(391): error: a constexpr function cannot have a nonliteral return type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type infinity() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(393): error: incomplete type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0") is not allowed
+      return type{};
+             ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(395): error: function "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::quiet_NaN" returns incomplete type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type quiet_NaN() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(395): error: a constexpr function cannot have a nonliteral return type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type quiet_NaN() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(399): error: function "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::signaling_NaN" returns incomplete type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type signaling_NaN() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(399): error: a constexpr function cannot have a nonliteral return type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type signaling_NaN() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(401): error: incomplete type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0") is not allowed
+      return type{};
+             ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(403): error: function "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::denorm_min" returns incomplete type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type denorm_min() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(403): error: a constexpr function cannot have a nonliteral return type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0")
+    _CCCL_API static constexpr type denorm_min() noexcept
+                                    ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__limits/numeric_limits_ext.h(405): error: incomplete type "cuda::std::__4::__numeric_limits_impl<__nv_fp8_e8m0, cuda::std::__4::__numeric_limits_type::__floating_point>::type" (aka "__nv_fp8_e8m0") is not allowed
+      return type{};
+             ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/signbit.h(110): error: incomplete type "__nv_fp8_e8m0" is not allowed
+  [[nodiscard]] _CCCL_API constexpr bool signbit(__nv_fp8_e8m0) noexcept
+                                                 ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/abs.h(133): error: function "cuda::std::__4::fabs(__nv_fp8_e8m0) noexcept" returns incomplete type "__nv_fp8_e8m0"
+  [[nodiscard]] _CCCL_API constexpr __nv_fp8_e8m0 fabs(__nv_fp8_e8m0 __x) noexcept
+                                                  ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/abs.h(133): error: incomplete type "__nv_fp8_e8m0" is not allowed
+  [[nodiscard]] _CCCL_API constexpr __nv_fp8_e8m0 fabs(__nv_fp8_e8m0 __x) noexcept
+                                                       ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/abs.h(133): error: a constexpr function cannot have a nonliteral return type "__nv_fp8_e8m0"
+  [[nodiscard]] _CCCL_API constexpr __nv_fp8_e8m0 fabs(__nv_fp8_e8m0 __x) noexcept
+                                                  ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/abs.h(215): error: function "cuda::std::__4::abs(__nv_fp8_e8m0) noexcept" returns incomplete type "__nv_fp8_e8m0"
+  [[nodiscard]] _CCCL_API constexpr __nv_fp8_e8m0 abs(__nv_fp8_e8m0 __x) noexcept
+                                                  ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/abs.h(215): error: incomplete type "__nv_fp8_e8m0" is not allowed
+  [[nodiscard]] _CCCL_API constexpr __nv_fp8_e8m0 abs(__nv_fp8_e8m0 __x) noexcept
+                                                      ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/abs.h(215): error: a constexpr function cannot have a nonliteral return type "__nv_fp8_e8m0"
+  [[nodiscard]] _CCCL_API constexpr __nv_fp8_e8m0 abs(__nv_fp8_e8m0 __x) noexcept
+                                                  ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/isnan.h(130): error: incomplete type "__nv_fp8_e8m0" is not allowed
+  [[nodiscard]] _CCCL_API constexpr bool isnan(__nv_fp8_e8m0 __x) noexcept
+                                               ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/isinf.h(166): error: incomplete type "__nv_fp8_e8m0" is not allowed
+  [[nodiscard]] _CCCL_API constexpr bool isinf(__nv_fp8_e8m0) noexcept
+                                               ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/copysign.h(140): error: function "cuda::std::__4::copysign(__nv_fp8_e8m0, __nv_fp8_e8m0) noexcept" returns incomplete type "__nv_fp8_e8m0"
+  [[nodiscard]] _CCCL_API constexpr __nv_fp8_e8m0 copysign(__nv_fp8_e8m0 __x, __nv_fp8_e8m0 __y) noexcept
+                                                  ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/copysign.h(140): error: incomplete type "__nv_fp8_e8m0" is not allowed
+  [[nodiscard]] _CCCL_API constexpr __nv_fp8_e8m0 copysign(__nv_fp8_e8m0 __x, __nv_fp8_e8m0 __y) noexcept
+                                                           ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/copysign.h(140): error: incomplete type "__nv_fp8_e8m0" is not allowed
+  [[nodiscard]] _CCCL_API constexpr __nv_fp8_e8m0 copysign(__nv_fp8_e8m0 __x, __nv_fp8_e8m0 __y) noexcept
+                                                                              ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/copysign.h(140): error: a constexpr function cannot have a nonliteral return type "__nv_fp8_e8m0"
+  [[nodiscard]] _CCCL_API constexpr __nv_fp8_e8m0 copysign(__nv_fp8_e8m0 __x, __nv_fp8_e8m0 __y) noexcept
+                                                  ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/fpclassify.h(177): error: incomplete type "__nv_fp8_e8m0" is not allowed
+  [[nodiscard]] _CCCL_API constexpr int fpclassify(__nv_fp8_e8m0 __x) noexcept
+                                                   ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/isfinite.h(128): error: incomplete type "__nv_fp8_e8m0" is not allowed
+  [[nodiscard]] _CCCL_API constexpr bool isfinite(__nv_fp8_e8m0 __x) noexcept
+                                                  ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/isnormal.h(100): error: incomplete type "__nv_fp8_e8m0" is not allowed
+  [[nodiscard]] _CCCL_API constexpr bool isnormal(__nv_fp8_e8m0 __x) noexcept
+                                                  ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/modulo.h(189): error: ambiguous "?" operation: second operand of type "<error-type>" can be converted to third operand type "__half", and vice versa
+           : ::__hsub(__x, __integral_part);
+           ^
+<gpu-dir>/.venv/lib/python3.12/site-packages/mlx/include/cccl/cuda/std/__cmath/modulo.h(200): error: ambiguous "?" operation: second operand of type "<error-type>" can be converted to third operand type "__nv_bfloat16", and vice versa
+           : ::__hsub(__x, __integral_part);
+           ^
+42 errors detected in the compilation of "gather_bfloat16_int32_1.cu".
+.
+########## A100 server: run_oom_at_1984.log
+start 15:31:21
+R_llm: 32/91 in 5 s
+R_llm: 64/91 in 9 s
+R_llm: 91/91 in 12 s
+R_llm: 8/91 in 1 s
+R_llm: 16/91 in 2 s
+R_llm: 24/91 in 3 s
+R_llm: 32/91 in 4 s
+R_llm: 40/91 in 6 s
+R_llm: 48/91 in 7 s
+R_llm: 56/91 in 8 s
+R_llm: 64/91 in 9 s
+R_llm: 72/91 in 10 s
+R_llm: 80/91 in 11 s
+R_llm: 88/91 in 13 s
+R_llm: 91/91 in 13 s
+R_e5: 32/4681 in 4 s
+R_e5: 64/4681 in 6 s
+R_e5: 96/4681 in 9 s
+R_e5: 128/4681 in 12 s
+R_e5: 160/4681 in 16 s
+R_e5: 192/4681 in 19 s
+R_e5: 224/4681 in 22 s
+R_e5: 256/4681 in 25 s
+R_e5: 288/4681 in 28 s
+R_e5: 320/4681 in 31 s
+R_e5: 352/4681 in 33 s
+R_e5: 384/4681 in 36 s
+R_e5: 416/4681 in 39 s
+R_e5: 448/4681 in 43 s
+R_e5: 480/4681 in 47 s
+R_e5: 512/4681 in 49 s
+R_e5: 544/4681 in 52 s
+R_e5: 576/4681 in 54 s
+R_e5: 608/4681 in 58 s
+R_e5: 640/4681 in 61 s
+R_e5: 672/4681 in 64 s
+R_e5: 704/4681 in 66 s
+R_e5: 736/4681 in 69 s
+R_e5: 768/4681 in 73 s
+R_e5: 800/4681 in 76 s
+R_e5: 832/4681 in 79 s
+R_e5: 864/4681 in 83 s
+R_e5: 896/4681 in 87 s
+R_e5: 928/4681 in 90 s
+R_e5: 960/4681 in 93 s
+R_e5: 992/4681 in 96 s
+R_e5: 1024/4681 in 99 s
+R_e5: 1056/4681 in 102 s
+R_e5: 1088/4681 in 106 s
+R_e5: 1120/4681 in 109 s
+R_e5: 1152/4681 in 113 s
+R_e5: 1184/4681 in 116 s
+R_e5: 1216/4681 in 119 s
+R_e5: 1248/4681 in 122 s
+R_e5: 1280/4681 in 126 s
+R_e5: 1312/4681 in 130 s
+R_e5: 1344/4681 in 133 s
+R_e5: 1376/4681 in 137 s
+R_e5: 1408/4681 in 140 s
+R_e5: 1440/4681 in 145 s
+R_e5: 1472/4681 in 148 s
+R_e5: 1504/4681 in 151 s
+R_e5: 1536/4681 in 154 s
+R_e5: 1568/4681 in 158 s
+R_e5: 1600/4681 in 161 s
+R_e5: 1632/4681 in 164 s
+R_e5: 1664/4681 in 168 s
+R_e5: 1696/4681 in 172 s
+R_e5: 1728/4681 in 175 s
+R_e5: 1760/4681 in 179 s
+R_e5: 1792/4681 in 182 s
+R_e5: 1824/4681 in 185 s
+R_e5: 1856/4681 in 189 s
+R_e5: 1888/4681 in 193 s
+R_e5: 1920/4681 in 196 s
+R_e5: 1952/4681 in 200 s
+R_e5: 1984/4681 in 205 s
+Traceback (most recent call last):
+  File "<gpu-dir>/run_llm_prompts.py", line 88, in <module>
+    main()
+  File "<gpu-dir>/run_llm_prompts.py", line 57, in main
+    res = batch_generate(model, tok, [ids[k] for k in chunk], max_tokens=args.max_tokens, sampler=sampler,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<gpu-dir>/.venv/lib/python3.12/site-packages/mlx_lm/generate.py", line 1995, in batch_generate
+    while responses := gen.next_generated():
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "<gpu-dir>/.venv/lib/python3.12/site-packages/mlx_lm/generate.py", line 1910, in next_generated
+    prompt_responses, generation_responses = self._next()
+                                             ^^^^^^^^^^^^
+  File "<gpu-dir>/.venv/lib/python3.12/site-packages/mlx_lm/generate.py", line 1819, in _next
+    generation_responses = self._generation_batch.next()
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<gpu-dir>/.venv/lib/python3.12/site-packages/mlx_lm/generate.py", line 1478, in next
+    tokens, logprobs = self._step()
+                       ^^^^^^^^^^^^
+  File "<gpu-dir>/.venv/lib/python3.12/site-packages/mlx_lm/generate.py", line 1434, in _step
+    mx.async_eval(self._next_tokens, self._next_logprobs, token_context)
+RuntimeError: cudaMallocAsync(&data, size, stream) failed: out of memory
+########## A100 server: run.log
+start 16:05:07
+== answers_test_R_e5.jsonl attempt 1 from 1984 16:05:07
+R_e5: 32/2697 in 4 s
+R_e5: 64/2697 in 7 s
+R_e5: 96/2697 in 10 s
+R_e5: 128/2697 in 14 s
+R_e5: 160/2697 in 17 s
+R_e5: 192/2697 in 21 s
+R_e5: 224/2697 in 24 s
+R_e5: 256/2697 in 28 s
+R_e5: 288/2697 in 31 s
+R_e5: 320/2697 in 34 s
+R_e5: 352/2697 in 38 s
+R_e5: 384/2697 in 42 s
+R_e5: 416/2697 in 46 s
+R_e5: 448/2697 in 49 s
+R_e5: 480/2697 in 52 s
+R_e5: 512/2697 in 56 s
+R_e5: 544/2697 in 60 s
+R_e5: 576/2697 in 63 s
+R_e5: 608/2697 in 67 s
+R_e5: 640/2697 in 70 s
+R_e5: 672/2697 in 73 s
+R_e5: 704/2697 in 77 s
+R_e5: 736/2697 in 81 s
+R_e5: 768/2697 in 85 s
+R_e5: 800/2697 in 88 s
+R_e5: 832/2697 in 92 s
+R_e5: 864/2697 in 95 s
+R_e5: 896/2697 in 99 s
+R_e5: 928/2697 in 103 s
+R_e5: 960/2697 in 107 s
+R_e5: 992/2697 in 110 s
+R_e5: 1024/2697 in 114 s
+R_e5: 1056/2697 in 118 s
+R_e5: 1088/2697 in 121 s
+R_e5: 1120/2697 in 125 s
+R_e5: 1152/2697 in 128 s
+R_e5: 1184/2697 in 132 s
+R_e5: 1216/2697 in 136 s
+R_e5: 1248/2697 in 139 s
+R_e5: 1280/2697 in 144 s
+R_e5: 1312/2697 in 148 s
+R_e5: 1344/2697 in 151 s
+R_e5: 1376/2697 in 155 s
+R_e5: 1408/2697 in 159 s
+R_e5: 1440/2697 in 164 s
+R_e5: 1472/2697 in 168 s
+R_e5: 1504/2697 in 171 s
+R_e5: 1536/2697 in 176 s
+R_e5: 1568/2697 in 180 s
+R_e5: 1600/2697 in 184 s
+R_e5: 1632/2697 in 188 s
+R_e5: 1664/2697 in 191 s
+R_e5: 1696/2697 in 195 s
+R_e5: 1728/2697 in 199 s
+R_e5: 1760/2697 in 204 s
+R_e5: 1792/2697 in 208 s
+R_e5: 1824/2697 in 212 s
+R_e5: 1856/2697 in 216 s
+R_e5: 1888/2697 in 221 s
+R_e5: 1920/2697 in 224 s
+R_e5: 1952/2697 in 227 s
+R_e5: 1984/2697 in 231 s
+R_e5: 2016/2697 in 235 s
+R_e5: 2048/2697 in 239 s
+R_e5: 2080/2697 in 242 s
+R_e5: 2112/2697 in 245 s
+R_e5: 2144/2697 in 250 s
+R_e5: 2176/2697 in 253 s
+R_e5: 2208/2697 in 257 s
+R_e5: 2240/2697 in 261 s
+R_e5: 2272/2697 in 265 s
+R_e5: 2304/2697 in 269 s
+R_e5: 2336/2697 in 273 s
+R_e5: 2368/2697 in 277 s
+R_e5: 2400/2697 in 280 s
+R_e5: 2432/2697 in 283 s
+R_e5: 2464/2697 in 287 s
+R_e5: 2496/2697 in 291 s
+R_e5: 2528/2697 in 294 s
+R_e5: 2560/2697 in 298 s
+R_e5: 2592/2697 in 301 s
+R_e5: 2624/2697 in 304 s
+R_e5: 2656/2697 in 308 s
+R_e5: 2688/2697 in 311 s
+R_e5: 2697/2697 in 312 s
+== answers_test_R_llm_a100.jsonl attempt 1 from 0 16:10:38
+R_llm: 32/4681 in 3 s
+R_llm: 64/4681 in 7 s
+R_llm: 96/4681 in 10 s
+R_llm: 128/4681 in 12 s
+R_llm: 160/4681 in 15 s
+R_llm: 192/4681 in 18 s
+R_llm: 224/4681 in 22 s
+R_llm: 256/4681 in 24 s
+R_llm: 288/4681 in 27 s
+R_llm: 320/4681 in 30 s
+R_llm: 352/4681 in 33 s
+R_llm: 384/4681 in 36 s
+R_llm: 416/4681 in 39 s
+R_llm: 448/4681 in 41 s
+R_llm: 480/4681 in 44 s
+R_llm: 512/4681 in 46 s
+R_llm: 544/4681 in 49 s
+R_llm: 576/4681 in 52 s
+R_llm: 608/4681 in 55 s
+R_llm: 640/4681 in 58 s
+R_llm: 672/4681 in 62 s
+R_llm: 704/4681 in 65 s
+R_llm: 736/4681 in 67 s
+R_llm: 768/4681 in 70 s
+R_llm: 800/4681 in 73 s
+R_llm: 832/4681 in 76 s
+R_llm: 864/4681 in 79 s
+R_llm: 896/4681 in 82 s
+R_llm: 928/4681 in 85 s
+R_llm: 960/4681 in 88 s
+R_llm: 992/4681 in 90 s
+R_llm: 1024/4681 in 94 s
+R_llm: 1056/4681 in 97 s
+R_llm: 1088/4681 in 100 s
+R_llm: 1120/4681 in 103 s
+R_llm: 1152/4681 in 106 s
+R_llm: 1184/4681 in 109 s
+R_llm: 1216/4681 in 113 s
+R_llm: 1248/4681 in 116 s
+R_llm: 1280/4681 in 118 s
+R_llm: 1312/4681 in 122 s
+R_llm: 1344/4681 in 126 s
+R_llm: 1376/4681 in 129 s
+R_llm: 1408/4681 in 132 s
+R_llm: 1440/4681 in 135 s
+R_llm: 1472/4681 in 137 s
+R_llm: 1504/4681 in 140 s
+R_llm: 1536/4681 in 143 s
+R_llm: 1568/4681 in 146 s
+R_llm: 1600/4681 in 149 s
+R_llm: 1632/4681 in 152 s
+R_llm: 1664/4681 in 155 s
+R_llm: 1696/4681 in 158 s
+R_llm: 1728/4681 in 161 s
+R_llm: 1760/4681 in 164 s
+R_llm: 1792/4681 in 166 s
+R_llm: 1824/4681 in 170 s
+R_llm: 1856/4681 in 173 s
+R_llm: 1888/4681 in 176 s
+R_llm: 1920/4681 in 179 s
+R_llm: 1952/4681 in 183 s
+R_llm: 1984/4681 in 186 s
+R_llm: 2016/4681 in 189 s
+R_llm: 2048/4681 in 192 s
+R_llm: 2080/4681 in 195 s
+R_llm: 2112/4681 in 199 s
+R_llm: 2144/4681 in 202 s
+R_llm: 2176/4681 in 205 s
+R_llm: 2208/4681 in 208 s
+R_llm: 2240/4681 in 211 s
+R_llm: 2272/4681 in 214 s
+R_llm: 2304/4681 in 217 s
+R_llm: 2336/4681 in 220 s
+R_llm: 2368/4681 in 223 s
+R_llm: 2400/4681 in 227 s
+R_llm: 2432/4681 in 230 s
+R_llm: 2464/4681 in 233 s
+R_llm: 2496/4681 in 236 s
+R_llm: 2528/4681 in 240 s
+R_llm: 2560/4681 in 244 s
+R_llm: 2592/4681 in 248 s
+R_llm: 2624/4681 in 251 s
+R_llm: 2656/4681 in 254 s
+R_llm: 2688/4681 in 258 s
+R_llm: 2720/4681 in 261 s
+R_llm: 2752/4681 in 265 s
+R_llm: 2784/4681 in 268 s
+R_llm: 2816/4681 in 272 s
+R_llm: 2848/4681 in 276 s
+R_llm: 2880/4681 in 279 s
+R_llm: 2912/4681 in 282 s
+R_llm: 2944/4681 in 286 s
+R_llm: 2976/4681 in 289 s
+R_llm: 3008/4681 in 293 s
+R_llm: 3040/4681 in 296 s
+R_llm: 3072/4681 in 299 s
+R_llm: 3104/4681 in 303 s
+R_llm: 3136/4681 in 306 s
+R_llm: 3168/4681 in 309 s
+R_llm: 3200/4681 in 313 s
+R_llm: 3232/4681 in 316 s
+R_llm: 3264/4681 in 320 s
+R_llm: 3296/4681 in 323 s
+R_llm: 3328/4681 in 327 s
+R_llm: 3360/4681 in 331 s
+R_llm: 3392/4681 in 334 s
+R_llm: 3424/4681 in 338 s
+R_llm: 3456/4681 in 342 s
+R_llm: 3488/4681 in 346 s
+R_llm: 3520/4681 in 349 s
+R_llm: 3552/4681 in 353 s
+R_llm: 3584/4681 in 357 s
+R_llm: 3616/4681 in 361 s
+R_llm: 3648/4681 in 364 s
+R_llm: 3680/4681 in 368 s
+R_llm: 3712/4681 in 372 s
+R_llm: 3744/4681 in 376 s
+R_llm: 3776/4681 in 380 s
+R_llm: 3808/4681 in 383 s
+R_llm: 3840/4681 in 387 s
+R_llm: 3872/4681 in 390 s
+R_llm: 3904/4681 in 394 s
+R_llm: 3936/4681 in 398 s
+R_llm: 3968/4681 in 402 s
+R_llm: 4000/4681 in 405 s
+R_llm: 4032/4681 in 409 s
+R_llm: 4064/4681 in 412 s
+R_llm: 4096/4681 in 416 s
+R_llm: 4128/4681 in 420 s
+R_llm: 4160/4681 in 423 s
+R_llm: 4192/4681 in 427 s
+R_llm: 4224/4681 in 432 s
+R_llm: 4256/4681 in 436 s
+R_llm: 4288/4681 in 440 s
+R_llm: 4320/4681 in 444 s
+R_llm: 4352/4681 in 449 s
+R_llm: 4384/4681 in 452 s
+R_llm: 4416/4681 in 455 s
+R_llm: 4448/4681 in 460 s
+R_llm: 4480/4681 in 464 s
+R_llm: 4512/4681 in 468 s
+R_llm: 4544/4681 in 474 s
+R_llm: 4576/4681 in 478 s
+R_llm: 4608/4681 in 482 s
+R_llm: 4640/4681 in 487 s
+R_llm: 4672/4681 in 489 s
+R_llm: 4681/4681 in 492 s
+R_e5 lines 4681, R_llm_a100 lines 4681
+ALL DONE 16:19:18
+########## run.sh
+#!/bin/bash
+set -euo pipefail
+cd <gpu-dir>
+export CUDA_HOME=<gpu-dir>/.venv/lib/python3.12/site-packages/nvidia/cuda_runtime CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 HF_HOME=<gpu-dir>/hf
+SNAP=hf/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e
+PY=.venv/bin/python
+echo "start $(date +%T)"
+$PY run_llm_prompts.py $SNAP prompts_demo_R_llm.jsonl answers_demo_R_llm_a100.jsonl run_meta_demo_a100.json
+$PY run_llm_prompts.py $SNAP prompts_demo_R_llm.jsonl answers_demo_R_llm_a100_b8.jsonl run_meta_demo_a100_b8.json --batch 8
+$PY run_llm_prompts.py $SNAP prompts_test_R_e5.jsonl answers_test_R_e5.jsonl run_meta_test_a100.json
+$PY run_llm_prompts.py $SNAP prompts_test_R_llm.jsonl answers_test_R_llm_a100.jsonl run_meta_test_a100.json
+echo "ALL DONE $(date +%T)"
+########## run2.sh
+#!/bin/bash
+# resume after the CUDA out-of-memory at R_e5 1984/4681: same prompts and batches, MLX memory capped, retried
+set -uo pipefail
+cd <gpu-dir>
+export CUDA_HOME=<gpu-dir>/.venv/lib/python3.12/site-packages/nvidia/cuda_runtime
+export CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 HF_HOME=<gpu-dir>/hf
+SNAP=hf/hub/models--Qwen--Qwen3-1.7B/snapshots/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e
+echo "start $(date +%T)"
+for job in "prompts_test_R_e5.jsonl answers_test_R_e5.jsonl" "prompts_test_R_llm.jsonl answers_test_R_llm_a100.jsonl"; do
+  set -- $job
+  for attempt in 1 2 3 4 5; do
+    n=$(cat "$2" 2>/dev/null | wc -l)
+    [ "$n" -ge 4681 ] && break
+    echo "== $2 attempt $attempt from $n $(date +%T)"
+    .venv/bin/python run_llm_prompts.py $SNAP "$1" "$2" run_meta_test_a100.json --memory-limit-gb 24 --cache-limit-gb 2 && break
+    sleep 20
+  done
+done
+echo "R_e5 lines $(wc -l < answers_test_R_e5.jsonl), R_llm_a100 lines $(wc -l < answers_test_R_llm_a100.jsonl 2>/dev/null || echo 0)"
+echo "ALL DONE $(date +%T)"
