@@ -1,0 +1,15 @@
+{
+ "calls": 100,
+ "cache_hits": 5,
+ "generation_seconds_new_calls": 598.2,
+ "new_calls": 95,
+ "mean_input_tokens": 5189.58,
+ "mean_output_tokens": 140.67,
+ "max_output_tokens": 144,
+ "errors": {
+  "ok": 77,
+  "ISIN outside candidate set": 18,
+  "Duplicate ISINs": 4,
+  "Expected exactly ten string ISINs": 1
+ }
+}

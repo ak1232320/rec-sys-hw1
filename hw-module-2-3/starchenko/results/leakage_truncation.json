@@ -1,0 +1,19 @@
+{
+ "truncation_cutoff": "2021-06-01",
+ "cutoffs_compared": [
+  "2020-09-01",
+  "2020-12-01",
+  "2021-03-01",
+  "2021-06-01"
+ ],
+ "windows.jsonl.gz": {
+  "rows_full": 33612,
+  "rows_truncated": 33612,
+  "identical_rows": 33612
+ },
+ "payloads.jsonl.gz": {
+  "rows_full": 19549,
+  "rows_truncated": 19549,
+  "identical_rows": 19549
+ }
+}
