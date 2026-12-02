@@ -598,11 +598,19 @@ all warm users):</p>
 </tr>
 </tbody>
 </table>
-<div class="todo">TODO (after the HW3 merge with Starchenko and Patrushev): which prefix and fill the team
-adopts (the mE5 prior fill is the strongest candidate here), whether the final method keeps an LLM
-component, and how Patrushev's ranker is evaluated (his HW2 labelled sample of 60 customers is
-selected by future purchases, which HW3 rules out for comparisons).</div>
-
+<p><em>Decided for HW3:</em> the work runs in an agreed order, Kosychev, then Starchenko, then Patrushev, so that
+each report continues from the previous one's results. <em>Starchenko's HW3</em> [10] (branch
+<code>starchenko/session3-order-bias</code>, commit <code>dce0640</code>) builds on this report: on the nine development
+cutoffs his Qwen3-1.7B prefix is below both <code>latest_buy</code> and the LR prefix, and a listing-order
+ablation shows that about 80% of its valid answers copy the order in which the prompt lists the
+assets. The team conclusion so far is that neither LLM component (his prefix, my fill) enters the
+pipeline in its current form, and the LR prefix stays the only prefix change that helps. His
+combination of the LR prefix with my mE5 fill on my six test cutoffs, 0.0550, equals the value in
+the table above, an independent check of the additivity. <em>Unresolved:</em> which prefix and fill go into
+the final submission (LR prefix + mE5 prior fill is the strongest candidate), whether the final method
+must keep an LLM component, how Patrushev's ranker is evaluated on the development protocol (his HW2
+sample of 60 customers was selected by future purchases, which HW3 rules out for comparisons; his
+HW3 comes last in the agreed order), and the official evaluation set, not yet released.</p>
 <p><em>My contribution (individual):</em> everything in <code>hw-module-2-3</code>: the blend rule and tuning protocol,
 the ablation, the Kaggle reproduction of the course encoder, the evaluation, the failure analysis,
 the tests and the team combination script. <em>Shared:</em> the course starter and baselines, the
@@ -612,17 +620,34 @@ the tune curve is flat near λ*; a fixed form of the prior (log of buyers); one 
 the bootstrap clusters customers but not cutoffs. Paraphrases were generated on a T4, not the course's
 GPU. No suitability, return or profit claim is made.</p>
 <p><strong>Next step.</strong> Fix λ by a rule that does not depend on the flat region (e.g. the smallest λ within one
-standard error of the tune optimum) and test the mE5 and LLM fills behind the team's LR prefix.</p>
+standard error of the tune optimum), and run the candidate team pipeline (LR prefix + mE5 prior fill)
+end to end as one program instead of combining the two parts by additivity.</p>
 <h2>6. AI Usage Disclosure</h2>
 <p><strong>Tool.</strong> Claude Code (model Claude Opus 5.5, Anthropic) in VS Code; the native session export is
 submitted as <code>kosychev_session3_session.json</code>. <strong>What the AI did:</strong> it read the course repository and
 the HW3 statement, wrote all code in <code>src/</code>, <code>kaggle/</code>, <code>tests/</code> and <code>report/</code>, pushed and ran the
 Kaggle notebook through the API with my approval, ran the experiments and checks, and drafted this
-report. <strong>My decisions:</strong> reproduce the course encoder on Kaggle rather than cite it; no model is run
-on my laptop.</p>
-<div class="todo">TODO — What I personally verified: to be written only after I do the checks in
-<code>manual/CHECKLIST.md</code>.</div>
-
+report; after my checks it read Starchenko's HW3 branch and updated the team section. <strong>My
+decisions:</strong> reproduce the course encoder on Kaggle rather than cite it; no model is run on my laptop;
+the three hand checks below.</p>
+<p><strong>What I personally verified</strong> (by hand, following <code>manual/CHECKLIST.md</code>). (1) <em>One win of the main
+arm, worked by hand.</em> Customer <code>739E2AA7…</code> at the test cutoff 2021-06-01 (<code>manual/handcheck.json</code>): in
+the raw <code>transactions.csv</code> he bought Coca-Cola HBC (2020-05-14), Jumbo (2020-05-28) and Aegean Airlines
+(2020-06-12) before the cutoff, once each, as in the history counts, and Mytilineos SA on 2021-06-18,
+inside the window. The LLM fill with the prior replaces PPC SA by OPAP SA. With a calculator:
+0.646695 + 0.75·ln(1 + 1,183) = 5.954186 for PPC and 0.691609 + 0.75·ln(1 + 1,123) = 5.960096 for OPAP,
+so OPAP enters although it has fewer buyers. Mytilineos moves from rank 10 to rank 9; with one relevant
+asset nDCG@10 = 1/log₂11 = 0.2891 for <code>latest_buy</code> and 1/log₂10 = 0.3010 for the LLM fill, the values in
+the file. For one of the two swapped assets I recounted the distinct buyers before the cutoff in Excel
+(filter by ISIN, Buy and date, remove duplicate customers) and got the number used. (2) <em>The provided
+LLM comparison.</em> <code>outputs/course_encoder/reproduction.json</code> gives 0.0254 / 0.2306 and 0.0235 / 0.2140,
+the values in the course's <code>HW2_RESULTS.md</code>; the Kaggle manifest shows Qwen3-1.7B at <code>70d244cc…</code>,
+transformers 4.57.6, a Tesla T4, no paraphrase outside the course rule and 40 of 40 identical repeats;
+in <code>generations.jsonl</code> I saw "paraphrases" that repeat the source JSON. (3) <em>Model input.</em>
+<code>kaggle/input/paraphrase_prompts.json</code> holds only the course prompt and asset fields (name, category,
+subcategory, sector, industry, market): no dates, customer IDs or amounts. <strong>Trusted without my own
+check:</strong> the model download and runtime on Kaggle, the starter's eligibility rules, the development
+pipeline and the bootstrap (checked by code only), and Starchenko's committed numbers.</p>
 <h2>References</h2>
 <p>[1] J. Sanz-Cruzado, N. Droukas, and R. McCreadie, "FAR-Trans: An Investment Dataset for Financial Asset Recommendation," in <em>Proc. IJCAI-24 Workshop on Recommender Systems in Finance (Fin-RecSys)</em>, Jeju, 2024. [Online]. Available: https://arxiv.org/abs/2407.08692</p>
 <p>[2] University of Glasgow, "FAR-Trans dataset," research data repository. [Online]. Available: https://researchdata.gla.ac.uk/1658/</p>
@@ -632,4 +657,5 @@ on my laptop.</p>
 <p>[6] Y. Zhang, M. Li, D. Long, X. Zhang, H. Lin, B. Yang, P. Xie, A. Yang, D. Liu, J. Lin, F. Huang, and J. Zhou, "Qwen3 Embedding: Advancing Text Embedding and Reranking Through Foundation Models," arXiv:2506.05176, 2025. [Online]. Available: https://arxiv.org/abs/2506.05176</p>
 <p>[7] L. Wang, N. Yang, X. Huang, L. Yang, R. Majumder, and F. Wei, "Multilingual E5 Text Embeddings: A Technical Report," arXiv:2402.05672, 2024. [Online]. Available: https://arxiv.org/abs/2402.05672</p>
 <p>[8] H. Steck, "Item Popularity and Recommendation Accuracy," in <em>Proc. 5th ACM Conf. Recommender Systems (RecSys)</em>, 2011, pp. 125–132. doi: 10.1145/2043932.2043957</p>
-<p>[9] Y. Ji, A. Sun, J. Zhang, and C. Li, "A Re-visit of the Popularity Baseline in Recommender Systems," in <em>Proc. 43rd Int. ACM SIGIR Conf.</em>, 2020, pp. 1749–1752. [Online]. Available: https://arxiv.org/abs/2005.13829</p></body></html>
+<p>[9] Y. Ji, A. Sun, J. Zhang, and C. Li, "A Re-visit of the Popularity Baseline in Recommender Systems," in <em>Proc. 43rd Int. ACM SIGIR Conf.</em>, 2020, pp. 1749–1752. [Online]. Available: https://arxiv.org/abs/2005.13829</p>
+<p>[10] M. Starchenko, Session 3 report (order-permutation test of the LLM prefix reranker), team "name," 2026, branch <code>starchenko/session3-order-bias</code>, experiment commit dce0640, https://github.com/ak1232320/rec-sys-hw1</p></body></html>
