@@ -1,0 +1,428 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Team name — final project v1</title><style>
+@page { size: A4; }
+body { font-family: 'Times New Roman', Times, serif; font-size: 9.4pt; line-height: 1.17; color: #111; }
+h1 { font-size: 14pt; text-align: center; margin: 0 0 5px; line-height: 1.18; }
+.meta { text-align: center; font-style: italic; font-size: 9pt; margin-bottom: 6px; }
+h2 { font-size: 11pt; margin: 9px 0 3px; color: #1f3b63; border-bottom: 1px solid #c9d3e0; break-after: avoid; }
+h3 { font-size: 9.8pt; margin: 7px 0 2px; break-after: avoid; }
+p { margin: 2px 0 4px; text-align: justify; }
+ul, ol { margin: 2px 0 4px; padding-left: 16px; }
+li { margin: 1px 0; }
+blockquote { margin: 3px 12px; padding: 2px 8px; border-left: 3px solid #1f3b63; background: #f2f4f7; }
+code { font-family: Consolas, 'Courier New', monospace; font-size: 8.2pt; background: #f2f4f7; padding: 0 2px; }
+pre { font-family: Consolas, 'Courier New', monospace; font-size: 7.8pt; background: #f2f4f7; padding: 4px 6px; white-space: pre-wrap; }
+table { border-collapse: collapse; width: 100%; font-size: 8.2pt; margin: 3px 0 5px; }
+tr { break-inside: avoid; }
+th, td { border: 1px solid #8fa3bf; padding: 1px 4px; text-align: left; vertical-align: top; }
+th { background: #dde6f2; }
+.todo { background: #fff3b0; border: 1px solid #e0b000; padding: 3px 6px; margin: 4px 0; }
+.draft { background: #fde2e1; border: 1px solid #d9534f; padding: 3px 6px; margin: 0 0 6px; text-align: center; font-size: 8.6pt; }
+</style></head><body><h1>Where Does an Open-Weight LLM Help a Recency Recommender? Matched Tests of Ranker, Encoder and Hybrid Roles on FAR-Trans</h1>
+<div class="meta">
+Team: name — Aleksei Kosychev, Konstantin Patrushev, Mark Starchenko (GSB cohort, LLM4Rec) &nbsp;&nbsp; Repository: https://github.com/ak1232320/rec-sys-hw1 (folder <code>final-project</code>)<br>
+Submission commit: <code>SUBMISSION_COMMIT</code> &nbsp;&nbsp; Final method: <code>lr_prefix_e5_fill</code> &nbsp;&nbsp; Version 1, 2026-12-09
+</div>
+
+<div class="draft">VERSION 1 FOR TEAM DISCUSSION. Official results are on the FKN example package (same structure); they will be replaced by the GSB package (released by 11 Dec 19:59). Yellow blocks need a team member.</div>
+
+<h2>Abstract</h2>
+<p>The strongest classical FAR-Trans baseline, <code>latest_buy</code>, has two parts: a <em>prefix</em> of the customer's own
+past assets, most recent first, and a <em>fill</em> of popular assets. We ask where an open-weight LLM helps this
+pipeline, testing three roles against matched classical controls that see the same information: a zero-shot
+Qwen3-1.7B <em>Ranker</em> that reorders the prefix, a frozen Qwen3-Embedding <em>Encoder</em> for the fill, and a
+<em>Hybrid</em> LLM ranker over a fill shortlist. On six development cutoffs (79,113 warm
+user-windows) no LLM role beats its classical control: the LLM prefix is far below recency and below a
+logistic regression (LR) on the same facts, because it mostly copies the order in which the prompt lists the
+assets; the LLM-embedding fill becomes safe only with a popularity prior and is still below a non-LLM
+encoder (mE5); the Hybrid ranker does not improve any shortlist. Our final method is therefore classical:
+the LR prefix with the mE5 popularity-prior fill (0.0550 vs 0.0537 for
+<code>latest_buy</code> on development). On the FKN example package it scores 0.0678
+against 0.0642 for <code>latest_buy</code> and 0.0485
+for the supplied LLM Encoder; there the gain comes from the fill, and the LR prefix is neutral.</p>
+<h2>1. Question and prior work (C1)</h2>
+<blockquote>
+<p>Does an open-weight LLM, used (a) as a <strong>Ranker</strong> of a customer's own past assets, (b) as an <strong>Encoder</strong> for
+the free slots behind them, or (c) as a <strong>Hybrid</strong> ranker of a fill shortlist, improve <strong>nDCG@10 on purchases
+in the next window</strong> over <strong>the same <code>latest_buy</code> pipeline with a classical component that sees the same
+information</strong>, for <strong>warm FAR-Trans customers</strong>?</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>What it establishes</th>
+<th>What stays untested here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FAR-Trans [1]</td>
+<td>data and classical FAR baselines</td>
+<td>LLM roles in a recency pipeline</td>
+</tr>
+<tr>
+<td>LLMRank [5] (supplied Ranker)</td>
+<td>zero-shot LLM ranking of candidates; position bias</td>
+<td>reordering <em>own past</em> assets against a learned ranker with the same facts</td>
+</tr>
+<tr>
+<td>LLM-Rec [4] (supplied Encoder)</td>
+<td>LLM-augmented item text helps content recommendation</td>
+<td>a frozen LLM <em>embedding space</em> used only in the fill, behind a recency prefix</td>
+</tr>
+<tr>
+<td>Steck [8]</td>
+<td>offline accuracy favours popular items</td>
+<td>whether a popularity prior rescues an LLM-embedding fill</td>
+</tr>
+</tbody>
+</table>
+<p>The two supplied LLM baselines are reported, as required, but they are not our matched controls: both rank
+the whole list and drop the <code>latest_buy</code> prefix. Each role is instead compared with a classical arm that
+changes only that role. <strong>Which two runs isolate each change:</strong> Ranker — LLM order vs LR order of the same
+prefix (and vs the prompt's listing order, no model); Encoder — LLM vectors vs the same vectors shuffled
+across assets, and vs mE5 vectors, under the same fill rule; Hybrid — LLM reranking vs the shortlist's own order.</p>
+<h2>2. Method and protocol</h2>
+<p><strong>Final method (<code>lr_prefix_e5_fill</code>).</strong> Prefix: the user's past bought assets ordered by Starchenko's LR
+(features: days since last and first buy, buy count, mean gap, a sell after the last buy, recency rank,
+asset popularity and category, user's number of assets and days since any buy), trained once on six windows
+2019-03-01 … 2020-06-01 (labels end by 2020-07-01). Fill: the free slots take the eligible assets not in the
+prefix with the highest cos(profile, v) + 0.03·log(1 + buyers), where v are frozen
+multilingual-e5-base vectors of the as-of asset text (<code>name | category | subcategory | sector | industry | market</code>),
+the profile is the buy-count-weighted sum of the user's vectors and λ was chosen on development labels that
+end before 2021-04-01. <strong>What the model sees before the cutoff:</strong> the user's past Buy/Sell events and the
+as-of asset rows; no label, profile text or future row. No text is generated, so there are no invalid outputs;
+a user without a usable history vector would get the popularity fill (0 cases).</p>
+<p><strong>Development protocol</strong> (fixed in Session 1, used by all three members): nine quarterly cutoffs
+2020-09-01 … 2022-09-01, all warm customers, 30-day window, repeats allowed, users never selected by future
+purchases; tuning on the three earliest cutoffs, claims on the six later ones. <strong>Official protocol:</strong> the
+package's <code>protocol.json</code>, <code>users.txt</code> and evaluator; here the FKN example (500 users, cutoff
+2021-09-01, 60 days, 71 users with purchases).
+Nothing was tuned or selected on it: evaluated once with fixed settings; nothing tuned or selected on this package.</p>
+<h2>3. Results and ablation</h2>
+<h3>3.1 Development (six test cutoffs; macro mean of nDCG@10 over all warm users)</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Arm (same users, cutoffs and labels)</th>
+<th style="text-align: right;">nDCG@10, all warm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Classical</td>
+<td>Popularity</td>
+<td style="text-align: right;">0.0267</td>
+</tr>
+<tr>
+<td>Classical</td>
+<td>CBF</td>
+<td style="text-align: right;">0.0279</td>
+</tr>
+<tr>
+<td>Classical</td>
+<td>Latest buy</td>
+<td style="text-align: right;">0.0537</td>
+</tr>
+<tr>
+<td>Classical</td>
+<td>Latest buy or sell</td>
+<td style="text-align: right;">0.0529</td>
+</tr>
+<tr>
+<td>Supplied</td>
+<td>Supplied LLM Encoder (LLM-Rec, full list)</td>
+<td style="text-align: right;">0.0430</td>
+</tr>
+<tr>
+<td>Supplied</td>
+<td>its original-text TF-IDF control</td>
+<td style="text-align: right;">0.0424</td>
+</tr>
+<tr>
+<td>Ranker (prefix, S)</td>
+<td>LLM reorders own past assets, Qwen3-1.7B</td>
+<td style="text-align: right;">0.0454</td>
+</tr>
+<tr>
+<td>Ranker (prefix, S)</td>
+<td>matched control: LR on the same facts</td>
+<td style="text-align: right;">0.0544</td>
+</tr>
+<tr>
+<td>Encoder (fill, K)</td>
+<td>LLM-embedding fill, no prior (HW2)</td>
+<td style="text-align: right;">0.0523</td>
+</tr>
+<tr>
+<td>Encoder (fill, K)</td>
+<td>LLM-embedding fill + popularity prior</td>
+<td style="text-align: right;">0.0538</td>
+</tr>
+<tr>
+<td>Encoder (fill, K)</td>
+<td>ablation: LLM vectors shuffled</td>
+<td style="text-align: right;">0.0537</td>
+</tr>
+<tr>
+<td>Encoder (fill, K)</td>
+<td>matched control: mE5 (non-LLM) fill + prior</td>
+<td style="text-align: right;">0.0543</td>
+</tr>
+<tr>
+<td>Hybrid (fill, P)</td>
+<td>LLM reranks the LLM-fill shortlist</td>
+<td style="text-align: right;">0.0538</td>
+</tr>
+<tr>
+<td>Hybrid (fill, P)</td>
+<td>LLM reranks the mE5-fill shortlist</td>
+<td style="text-align: right;">0.0535</td>
+</tr>
+<tr>
+<td>Team pipeline</td>
+<td>LR prefix + LLM-embedding fill</td>
+<td style="text-align: right;">0.0545</td>
+</tr>
+<tr>
+<td>Team pipeline</td>
+<td><strong>LR prefix + mE5 fill (final method)</strong></td>
+<td style="text-align: right;">0.0550</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Paired on labelled user-windows</th>
+<th style="text-align: right;">Mean diff.</th>
+<th>95% CI (customer bootstrap)</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLM prefix − latest buy</td>
+<td style="text-align: right;">-0.0774</td>
+<td>[-0.0821, -0.0726]</td>
+<td>nine cutoffs</td>
+</tr>
+<tr>
+<td>LR prefix − latest buy</td>
+<td style="text-align: right;">+0.0057</td>
+<td>[+0.0032, +0.0082]</td>
+<td>nine cutoffs</td>
+</tr>
+<tr>
+<td>LLM fill + prior − latest buy</td>
+<td style="text-align: right;">+0.0016</td>
+<td>[+0.0012, +0.0021]</td>
+<td>six test cutoffs</td>
+</tr>
+<tr>
+<td>LLM fill − shuffled (ablation)</td>
+<td style="text-align: right;">+0.0013</td>
+<td>[+0.0007, +0.0019]</td>
+<td>six test cutoffs</td>
+</tr>
+<tr>
+<td>mE5 fill + prior − latest buy</td>
+<td style="text-align: right;">+0.0064</td>
+<td>[+0.0051, +0.0077]</td>
+<td>six test cutoffs</td>
+</tr>
+<tr>
+<td>LLM ranker on LLM fill − that fill</td>
+<td style="text-align: right;">-0.0001</td>
+<td>[-0.0009, +0.0006]</td>
+<td>six test cutoffs</td>
+</tr>
+<tr>
+<td>LLM ranker on mE5 fill − that fill</td>
+<td style="text-align: right;">-0.0078</td>
+<td>[-0.0093, -0.0065]</td>
+<td>six test cutoffs</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ranker.</strong> The LLM prefix copies the prompt's listing order in 81%
+of valid answers; 2,646 of 61,065 answers were invalid and fell back
+to recency. <strong>Encoder.</strong> Without a prior the LLM fill pulls rarely bought assets; with it, the LLM fill is
+slightly above <code>latest_buy</code>, and shuffling the vectors removes that gain, but mE5 under the same rule is
+better. <strong>Hybrid.</strong> The LLM ranker leaves the LLM fill unchanged within noise and lowers the mE5 fill
+(134 fallbacks and 1,010 repaired answers
+on the mE5 shortlist). The prefix and the fill occupy disjoint positions, so their effects add exactly
+(tested on real lists); the final method combines the best classical prefix and fill.</p>
+<h3>3.2 Official evaluation (FKN example package; GSB package pending)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th style="text-align: right;">nDCG@10, all 500</th>
+<th style="text-align: right;">nDCG@10, 71 with purchases</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Popularity</td>
+<td style="text-align: right;">0.0201</td>
+<td style="text-align: right;">0.1413</td>
+<td>package reference = our run</td>
+</tr>
+<tr>
+<td>CBF</td>
+<td style="text-align: right;">0.0351</td>
+<td style="text-align: right;">0.2475</td>
+<td>package reference = our run</td>
+</tr>
+<tr>
+<td>Latest buy</td>
+<td style="text-align: right;">0.0642</td>
+<td style="text-align: right;">0.4523</td>
+<td>our run = package reference</td>
+</tr>
+<tr>
+<td>Latest buy or sell</td>
+<td style="text-align: right;">0.0619</td>
+<td style="text-align: right;">0.4358</td>
+<td>package reference = our run</td>
+</tr>
+<tr>
+<td>Supplied LLM Encoder</td>
+<td style="text-align: right;">0.0485</td>
+<td style="text-align: right;">0.3416</td>
+<td>package reference</td>
+</tr>
+<tr>
+<td>Supplied Encoder control (original-text TF-IDF)</td>
+<td style="text-align: right;">0.0479</td>
+<td style="text-align: right;">0.3376</td>
+<td>package reference = our run</td>
+</tr>
+<tr>
+<td>Supplied LLM Ranker on CBF candidates</td>
+<td style="text-align: right;">0.0350</td>
+<td style="text-align: right;">0.2467</td>
+<td>package reference (not re-run)</td>
+</tr>
+<tr>
+<td>Ranker control: unchanged candidate order</td>
+<td style="text-align: right;">0.0351</td>
+<td style="text-align: right;">0.2475</td>
+<td>package reference</td>
+</tr>
+<tr>
+<td>LLM-embedding fill + prior (K)</td>
+<td style="text-align: right;">0.0642</td>
+<td style="text-align: right;">0.4523</td>
+<td>our run</td>
+</tr>
+<tr>
+<td>ablation: LR prefix + popularity fill (fill change removed)</td>
+<td style="text-align: right;">0.0641</td>
+<td style="text-align: right;">0.4511</td>
+<td>our run</td>
+</tr>
+<tr>
+<td>ablation: recency prefix + mE5 fill (prefix change removed)</td>
+<td style="text-align: right;">0.0680</td>
+<td style="text-align: right;">0.4788</td>
+<td>our run</td>
+</tr>
+<tr>
+<td>ablation: LR prefix + LLM-embedding fill (mE5 → LLM)</td>
+<td style="text-align: right;">0.0641</td>
+<td style="text-align: right;">0.4511</td>
+<td>our run</td>
+</tr>
+<tr>
+<td><strong>LR prefix + mE5 fill (final method, submitted file)</strong></td>
+<td style="text-align: right;">0.0678</td>
+<td style="text-align: right;">0.4776</td>
+<td>evaluator on predictions.csv</td>
+</tr>
+</tbody>
+</table>
+<p>The final method gains +0.0036 over <code>latest_buy</code>
+(user bootstrap 95% CI [-0.0012, +0.0085]).
+<strong>Ablation:</strong> removing the mE5 fill costs +0.0038
+([+0.0009, +0.0073];
+7 users better, 0 worse),
+while removing the LR prefix changes -0.0002 (interval includes zero):
+on this set the gain comes from the fill. Replacing mE5 by the LLM embedding gives exactly the LR-prefix
+score. The +0.0144 of our LLM fill over the supplied Encoder
+is the effect of keeping the <code>latest_buy</code> prefix, not of the LLM: the popularity fill gets the same. The
+supplied Encoder re-run with our Kaggle T4 paraphrases gives 0.0498 instead of
+0.0485; its control, with no generation, matches exactly, so we
+use the package reference.</p>
+<div class="todo">TODO (Starchenko, Patrushev): the LLM prefix and the Hybrid ranker were not run on an official
+package (GPU runs). Decide whether to run them on the GSB package or to report them as development-only.</div>
+
+<h2>4. Failure case and limitations</h2>
+<p><strong>Traced case</strong> (official example, <code>final-project/kosychev/outputs/FAR_Trans_FKN_Final/trace_cases.json</code>).
+Customer <code>CBAD8365…</code> holds one fund, <em>DELOS GREEK GROW-DOMEST BOND</em>, and buys <em>A/K DHLOS SYNTHESIS BEST
+YELLOW FUNDS</em> (an issuer sibling spelled DHLOS; popularity rank 24). The mE5 fill places it 5th
+(nDCG@10 0.3869); the LLM-embedding fill (with or without the prior), TF-IDF, the supplied Encoder's text view and
+the supplied Encoder all miss it. For customer <code>7F85889E…</code> the LLM fill without a prior does find a sibling
+DHLOS fund (rank 5), and the prior with λ = 0.75 pushes it out. <strong>Observed:</strong> the LLM space finds some issuer
+siblings, but the prior needed to keep it safe suppresses them. <strong>Not concluded:</strong> why Qwen3 misses the
+DELOS/DHLOS match, or that a smaller λ would win here (choosing it on this set would be tuning on official outcomes).</p>
+<p><strong>Limitations.</strong> Official numbers are on another cohort's example package with 71 labelled
+users (one user moves the mean by 0.002); the LR prefix gained on development (+0.0057
+on labelled windows) but is neutral here. One institution, 2020–2022; one LLM family (Qwen3); the LR was
+trained on windows that end 14 months before the official cutoff. No suitability, return or profit claim.</p>
+<h2>5. Credit and reproduction</h2>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Concrete contribution</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. Kosychev</td>
+<td>Encoder role: LLM-embedding fill, popularity prior, shuffled ablation, matched spaces; development protocol; Kaggle inference (embeddings, supplied-Encoder paraphrases); HW2 merge; official-package runs; final pipeline integration; this draft</td>
+<td><code>hw-module-2-2</code>, <code>hw-module-2-3</code>, <code>final-project</code> (commits 62e0fdb, 2b711ad, 95ce0d8)</td>
+</tr>
+<tr>
+<td>M. Starchenko</td>
+<td>Ranker role: zero-shot LLM prefix, LR control (used in the final method), listing-order control and permutation ablation, course LLMRank re-run</td>
+<td>branches <code>starchenko/session2-prefix-rerank</code> (bb64f11), <code>starchenko/session3-order-bias</code> (dce0640); <code>hw-module-2-1/experiments/starchenko</code></td>
+</tr>
+<tr>
+<td>K. Patrushev</td>
+<td>Hybrid role: LLM ranker over fill shortlists, preregistered protocol, MLX inference (M5, A100), cross-hardware check</td>
+<td>branches <code>patrushev/session2</code> (7d2dbc8), <code>patrushev/session3</code> (4bf8d34, c7ba3be)</td>
+</tr>
+</tbody>
+</table>
+<div class="todo">TODO (each member): confirm or edit your row, and add what you personally verified by hand
+for the final version. Kosychev's hand checks so far cover HW3 (one customer's blend score and nDCG by
+calculator, the supplied-Encoder reproduction, the model inputs); the official-package results are not yet hand-checked.</div>
+
+<p><strong>Reproduce the submitted file</strong> (Python 3.12, numpy 2.3; standard library for the LR and the evaluator):
+<code>python final-project/submission/src/team_pipeline.py --package &lt;package folder&gt;</code> writes
+<code>final-project/submission/outputs/&lt;package&gt;/predictions.csv</code> (method <code>lr_prefix_e5_fill</code>, 5,000 rows; sha256
+<code>3a6df9bdc282b112af43729f011eca7aacdd7f88c9120acaad9bcf48c5a649e7</code>) and checks that <code>fkn_final_evaluate.py</code> scores it as
+0.0678 / 0.4776.
+The same run reproduces Starchenko's HW2 LR result on the 100 teaching users exactly (0.0343).
+<strong>Runtime</strong> (laptop CPU): LR training once 11.1 s (reported separately);
+end-to-end generation of all five arms for 500 users 6.3 s,
+of which data loading 5.7 s and the final fill 0.13 s;
+preprocessing: mE5 vectors computed once on a Kaggle T4 (1.8 s for 736 texts) and stored in the repository.</p>
+<p><strong>AI usage.</strong> All three members used AI coding assistants (Kosychev and Starchenko: Claude Code; Patrushev: an
+AI assistant, see his reports); they wrote the code and drafts. Every number in this paper is rendered from run
+outputs; automated checks are listed in Section 5 and in each folder's README.</p>
+<h2>References</h2>
+<p>[1] J. Sanz-Cruzado, N. Droukas, and R. McCreadie, "FAR-Trans: An Investment Dataset for Financial Asset Recommendation," IJCAI-24 Workshop on Recommender Systems in Finance, 2024. https://arxiv.org/abs/2407.08692</p>
+<p>[2] University of Glasgow, "FAR-Trans dataset." https://researchdata.gla.ac.uk/1658/</p>
+<p>[3] S. Jin, "RecSys-LLMs: FAR-Trans starter and LLM baselines," GitHub, commit 86df0e8, 2026. https://github.com/dryjins/RecSys-LLMs</p>
+<p>[4] H. Lyu et al., "LLM-Rec: Personalized Recommendation via Prompting Large Language Models," Findings of NAACL, 2024. https://arxiv.org/abs/2307.15780</p>
+<p>[5] Y. Hou et al., "Large Language Models are Zero-Shot Rankers for Recommender Systems," ECIR, 2024. https://arxiv.org/abs/2305.08845</p>
+<p>[6] Y. Zhang et al., "Qwen3 Embedding: Advancing Text Embedding and Reranking Through Foundation Models," arXiv:2506.05176, 2025.</p>
+<p>[7] L. Wang et al., "Multilingual E5 Text Embeddings: A Technical Report," arXiv:2402.05672, 2024.</p>
+<p>[8] H. Steck, "Item Popularity and Recommendation Accuracy," RecSys, 2011, pp. 125–132. doi: 10.1145/2043932.2043957</p></body></html>

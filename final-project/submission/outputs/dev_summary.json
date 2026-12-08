@@ -1,0 +1,110 @@
+{
+  "cutoffs": [
+    "2021-06-01",
+    "2021-09-01",
+    "2021-12-01",
+    "2022-03-01",
+    "2022-06-01",
+    "2022-09-01"
+  ],
+  "pins": {
+    "starchenko": "c224132",
+    "patrushev": "d444c07",
+    "kosychev": "main (hw-module-2-3, commit 2b711ad)"
+  },
+  "metric": "macro over six test cutoffs of mean nDCG@10 over all warm users",
+  "warm_user_windows": 79113,
+  "labelled_user_windows": 7700,
+  "checks_max_abs_diff": 3.469446951953614e-17,
+  "rows": {
+    "popularity": 0.02672185186291331,
+    "cbf": 0.027943488172131204,
+    "latest_buy": 0.053650453833214116,
+    "latest_buy_or_sell": 0.05290554989256802,
+    "supplied_encoder": 0.04301913015118228,
+    "supplied_encoder_control": 0.04243897408092171,
+    "S_llm_prefix": 0.045395404501868054,
+    "S_lr_prefix": 0.05436160808044935,
+    "K_llm_fill_no_prior": 0.05233829227346343,
+    "K_llm_fill": 0.05379898339837234,
+    "K_llm_fill_shuffled": 0.053678969959080745,
+    "K_e5_fill": 0.05429787106837806,
+    "P_llm_ranker_on_llm_fill": 0.05379289835134284,
+    "P_llm_ranker_on_e5_fill": 0.053502198650443096,
+    "team_lr_e5": 0.055009025315613275,
+    "team_lr_llm": 0.05451013764560756
+  },
+  "paired_labelled": {
+    "S_llm_prefix-latest_buy": {
+      "mean_diff": -0.07735301592208287,
+      "ci95": [
+        -0.08208400282731247,
+        -0.07264661340828298
+      ],
+      "scope": "nine cutoffs"
+    },
+    "S_lr_prefix-latest_buy": {
+      "mean_diff": 0.005684373551448725,
+      "ci95": [
+        0.003189495417505711,
+        0.008177029966916086
+      ],
+      "scope": "nine cutoffs"
+    },
+    "K_llm_fill-latest_buy": {
+      "mean_diff": 0.001600318485793381,
+      "ci95": [
+        0.001170755821875564,
+        0.0020531070102777064
+      ],
+      "scope": "six test cutoffs"
+    },
+    "K_llm_fill-shuffled": {
+      "mean_diff": 0.0012712172863608544,
+      "ci95": [
+        0.0006831107985282768,
+        0.001861602822526671
+      ],
+      "scope": "six test cutoffs"
+    },
+    "K_e5_fill-latest_buy": {
+      "mean_diff": 0.006388277450173557,
+      "ci95": [
+        0.00511960607337755,
+        0.007731306976577349
+      ],
+      "scope": "six test cutoffs"
+    },
+    "P_ranker_on_llm_fill-llm_fill": {
+      "mean_diff": -0.00012637381407699572,
+      "ci95": [
+        -0.0009177240666588006,
+        0.0006470951365051637
+      ],
+      "scope": "six test cutoffs"
+    },
+    "P_ranker_on_e5_fill-e5_fill": {
+      "mean_diff": -0.007825726577790485,
+      "ci95": [
+        -0.009324194561933908,
+        -0.006456558099814373
+      ],
+      "scope": "six test cutoffs"
+    }
+  },
+  "llm_behaviour": {
+    "S_answers_copy_listing_share": 0.8147178144096955,
+    "S_invalid_answers": 2646,
+    "S_calls": 61065,
+    "P_answer_status_R_e5": {
+      "repaired": 1010,
+      "valid": 3537,
+      "fallback": 134
+    },
+    "P_answer_status_R_llm": {
+      "repaired": 1173,
+      "valid": 3462,
+      "fallback": 46
+    }
+  }
+}
