@@ -1,0 +1,390 @@
+[
+  {
+    "user": "CBAD8365",
+    "held": {
+      "DELOS GREEK GROW-DOMEST BOND": 2
+    },
+    "free_slots": 9,
+    "bought": [
+      {
+        "name": "A/K  DHLOS SYNTHESIS BEST YELLOW FUNDS OF FUND ΜΙΚ",
+        "category": "MTF",
+        "new_to_user": true,
+        "popularity_rank": 24,
+        "rank_in": {
+          "latest_buy": null,
+          "llm_fill": null,
+          "llm_blend": null,
+          "shuffled_blend": null,
+          "e5_blend": 5,
+          "tfidf_blend": null,
+          "para_blend": null,
+          "llmrec_encoder": null
+        }
+      }
+    ],
+    "ndcg": {
+      "latest_buy": 0.0,
+      "llm_fill": 0.0,
+      "llm_blend": 0.0,
+      "shuffled_blend": 0.0,
+      "e5_blend": 0.3869,
+      "tfidf_blend": 0.0,
+      "para_blend": 0.0,
+      "llmrec_encoder": 0.0
+    }
+  },
+  {
+    "user": "75B8F8C9",
+    "held": {
+      "DELOS GREEK GROW-DOMEST BOND": 1
+    },
+    "free_slots": 9,
+    "bought": [
+      {
+        "name": "DHLOS EISODHMATOS OMOLOGIAKO ESOTERIKOY",
+        "category": "MTF",
+        "new_to_user": true,
+        "popularity_rank": 33,
+        "rank_in": {
+          "latest_buy": null,
+          "llm_fill": null,
+          "llm_blend": null,
+          "shuffled_blend": null,
+          "e5_blend": 2,
+          "tfidf_blend": null,
+          "para_blend": null,
+          "llmrec_encoder": null
+        }
+      },
+      {
+        "name": "DELOS GREEK GROW-DOMEST BOND",
+        "category": "MTF",
+        "new_to_user": false,
+        "popularity_rank": 17,
+        "rank_in": {
+          "latest_buy": 1,
+          "llm_fill": 1,
+          "llm_blend": 1,
+          "shuffled_blend": 1,
+          "e5_blend": 1,
+          "tfidf_blend": 1,
+          "para_blend": 1,
+          "llmrec_encoder": 1
+        }
+      }
+    ],
+    "ndcg": {
+      "latest_buy": 0.6131,
+      "llm_fill": 0.6131,
+      "llm_blend": 0.6131,
+      "shuffled_blend": 0.6131,
+      "e5_blend": 1.0,
+      "tfidf_blend": 0.6131,
+      "para_blend": 0.6131,
+      "llmrec_encoder": 0.6131
+    }
+  },
+  {
+    "user": "7F85889E",
+    "held": {
+      "DHLOS EISODHMATOS OMOLOGIAKO ESOTERIKOY": 2,
+      "A/K  DHLOS SYNTHESIS BEST YELLOW FUNDS OF FUND ΜΙΚ": 1
+    },
+    "free_slots": 8,
+    "bought": [
+      {
+        "name": "DHLOS SYNTHESIS BEST FUND OF FUNDS ΜΕΤΟΧΙΚΟ",
+        "category": "MTF",
+        "new_to_user": true,
+        "popularity_rank": 51,
+        "rank_in": {
+          "latest_buy": null,
+          "llm_fill": 5,
+          "llm_blend": null,
+          "shuffled_blend": null,
+          "e5_blend": 5,
+          "tfidf_blend": null,
+          "para_blend": null,
+          "llmrec_encoder": 5
+        }
+      },
+      {
+        "name": "DELOS GREEK GROW-DOMEST BOND",
+        "category": "MTF",
+        "new_to_user": true,
+        "popularity_rank": 17,
+        "rank_in": {
+          "latest_buy": null,
+          "llm_fill": null,
+          "llm_blend": null,
+          "shuffled_blend": null,
+          "e5_blend": 3,
+          "tfidf_blend": null,
+          "para_blend": null,
+          "llmrec_encoder": null
+        }
+      }
+    ],
+    "ndcg": {
+      "latest_buy": 0.0,
+      "llm_fill": 0.2372,
+      "llm_blend": 0.0,
+      "shuffled_blend": 0.0,
+      "e5_blend": 0.5438,
+      "tfidf_blend": 0.0,
+      "para_blend": 0.0,
+      "llmrec_encoder": 0.2372
+    }
+  },
+  {
+    "user": "7E7E3B29",
+    "held": {
+      "HOLDING COMPANY ADMIE IPTO S.A.": 3,
+      "HELLENIC TELECOM ORGANIZATION SA": 1,
+      "MOTOR OIL REFINERIES SA": 2
+    },
+    "free_slots": 7,
+    "bought": [
+      {
+        "name": "EUROBANK ERGASIAS SERVICES AND HOLDINGS S.A.",
+        "category": "Stock",
+        "new_to_user": true,
+        "popularity_rank": 6,
+        "rank_in": {
+          "latest_buy": 9,
+          "llm_fill": null,
+          "llm_blend": 9,
+          "shuffled_blend": 9,
+          "e5_blend": 9,
+          "tfidf_blend": 9,
+          "para_blend": 8,
+          "llmrec_encoder": null
+        }
+      }
+    ],
+    "ndcg": {
+      "latest_buy": 0.301,
+      "llm_fill": 0.0,
+      "llm_blend": 0.301,
+      "shuffled_blend": 0.301,
+      "e5_blend": 0.301,
+      "tfidf_blend": 0.301,
+      "para_blend": 0.3155,
+      "llmrec_encoder": 0.0
+    }
+  },
+  {
+    "user": "FEE4BC0D",
+    "held": {
+      "NATIONAL BANK OF GREECE": 1,
+      "ALPHA SERVICES AND HOLDINGS S.A.": 1,
+      "EUROBANK ERGASIAS SERVICES AND HOLDINGS S.A.": 1,
+      "HELLENIC TELECOM ORGANIZATION SA": 1,
+      "OPAP SA": 2,
+      "MOTOR OIL REFINERIES SA": 1,
+      "ELVAL HALCOR HELLENIC COPPER AND ALUMINIUM INDUSTR": 2,
+      "BYTE COMPUTER S.A. (CR)": 1
+    },
+    "free_slots": 2,
+    "bought": [
+      {
+        "name": "ELVAL HALCOR HELLENIC COPPER AND ALUMINIUM INDUSTR",
+        "category": "Stock",
+        "new_to_user": false,
+        "popularity_rank": 28,
+        "rank_in": {
+          "latest_buy": 1,
+          "llm_fill": 1,
+          "llm_blend": 1,
+          "shuffled_blend": 1,
+          "e5_blend": 1,
+          "tfidf_blend": 1,
+          "para_blend": 1,
+          "llmrec_encoder": 7
+        }
+      },
+      {
+        "name": "MYTILINAIOS SA",
+        "category": "Stock",
+        "new_to_user": true,
+        "popularity_rank": 7,
+        "rank_in": {
+          "latest_buy": null,
+          "llm_fill": null,
+          "llm_blend": null,
+          "shuffled_blend": null,
+          "e5_blend": 10,
+          "tfidf_blend": null,
+          "para_blend": null,
+          "llmrec_encoder": 9
+        }
+      }
+    ],
+    "ndcg": {
+      "latest_buy": 0.6131,
+      "llm_fill": 0.6131,
+      "llm_blend": 0.6131,
+      "shuffled_blend": 0.6131,
+      "e5_blend": 0.7904,
+      "tfidf_blend": 0.6131,
+      "para_blend": 0.6131,
+      "llmrec_encoder": 0.389
+    }
+  },
+  {
+    "user": "8832458C",
+    "held": {
+      "PIRAEUS FINANCIAL HOLDINGS S.A.": 3,
+      "ELLAKTOR S.A. (CR)": 1,
+      "NATIONAL BANK OF GREECE": 3,
+      "ALPHA SERVICES AND HOLDINGS S.A.": 8,
+      "OPAP SA": 2,
+      "CENERGY HOLDINGS SA": 1,
+      "MYTILINAIOS SA": 4
+    },
+    "free_slots": 3,
+    "bought": [
+      {
+        "name": "PPC SA",
+        "category": "Stock",
+        "new_to_user": true,
+        "popularity_rank": 8,
+        "rank_in": {
+          "latest_buy": null,
+          "llm_fill": null,
+          "llm_blend": null,
+          "shuffled_blend": null,
+          "e5_blend": 9,
+          "tfidf_blend": null,
+          "para_blend": null,
+          "llmrec_encoder": null
+        }
+      }
+    ],
+    "ndcg": {
+      "latest_buy": 0.0,
+      "llm_fill": 0.0,
+      "llm_blend": 0.0,
+      "shuffled_blend": 0.0,
+      "e5_blend": 0.301,
+      "tfidf_blend": 0.0,
+      "para_blend": 0.0,
+      "llmrec_encoder": 0.0
+    }
+  },
+  {
+    "user": "EB99EFE3",
+    "held": {
+      "PPC SA": 5,
+      "HELLENIC TELECOM ORGANIZATION SA": 8,
+      "MOTOR OIL REFINERIES SA": 5,
+      "TITAN CEMENT COMPANY S.A. (CR)": 5,
+      "KARELIA TOBACCO COMPANY INC S.A.": 2
+    },
+    "free_slots": 5,
+    "bought": [
+      {
+        "name": "NATIONAL BANK OF GREECE",
+        "category": "Stock",
+        "new_to_user": true,
+        "popularity_rank": 1,
+        "rank_in": {
+          "latest_buy": 6,
+          "llm_fill": null,
+          "llm_blend": 6,
+          "shuffled_blend": 6,
+          "e5_blend": 6,
+          "tfidf_blend": 6,
+          "para_blend": 6,
+          "llmrec_encoder": null
+        }
+      }
+    ],
+    "ndcg": {
+      "latest_buy": 0.3562,
+      "llm_fill": 0.0,
+      "llm_blend": 0.3562,
+      "shuffled_blend": 0.3562,
+      "e5_blend": 0.3562,
+      "tfidf_blend": 0.3562,
+      "para_blend": 0.3562,
+      "llmrec_encoder": 0.0
+    }
+  },
+  {
+    "user": "52B32F47",
+    "held": {
+      "AEGEAN AIRLINES": 1,
+      "PIRAEUS FINANCIAL HOLDINGS S.A.": 2,
+      "PHOENIX VEGA MEZZ PLC (CR)": 1,
+      "MOTOR OIL REFINERIES SA": 2
+    },
+    "free_slots": 6,
+    "bought": [
+      {
+        "name": "ALPHA SERVICES AND HOLDINGS S.A.",
+        "category": "Stock",
+        "new_to_user": true,
+        "popularity_rank": 2,
+        "rank_in": {
+          "latest_buy": 6,
+          "llm_fill": null,
+          "llm_blend": 6,
+          "shuffled_blend": 6,
+          "e5_blend": 5,
+          "tfidf_blend": 5,
+          "para_blend": 5,
+          "llmrec_encoder": 3
+        }
+      }
+    ],
+    "ndcg": {
+      "latest_buy": 0.3562,
+      "llm_fill": 0.0,
+      "llm_blend": 0.3562,
+      "shuffled_blend": 0.3562,
+      "e5_blend": 0.3869,
+      "tfidf_blend": 0.3869,
+      "para_blend": 0.3869,
+      "llmrec_encoder": 0.5
+    }
+  },
+  {
+    "user": "678E949C",
+    "held": {
+      "NATIONAL BANK OF GREECE": 4,
+      "ALPHA SERVICES AND HOLDINGS S.A.": 2,
+      "EUROBANK ERGASIAS SERVICES AND HOLDINGS S.A.": 1
+    },
+    "free_slots": 7,
+    "bought": [
+      {
+        "name": "MYTILINAIOS SA",
+        "category": "Stock",
+        "new_to_user": true,
+        "popularity_rank": 7,
+        "rank_in": {
+          "latest_buy": 7,
+          "llm_fill": null,
+          "llm_blend": 7,
+          "shuffled_blend": 9,
+          "e5_blend": 5,
+          "tfidf_blend": 7,
+          "para_blend": 7,
+          "llmrec_encoder": null
+        }
+      }
+    ],
+    "ndcg": {
+      "latest_buy": 0.3333,
+      "llm_fill": 0.0,
+      "llm_blend": 0.3333,
+      "shuffled_blend": 0.301,
+      "e5_blend": 0.3869,
+      "tfidf_blend": 0.3333,
+      "para_blend": 0.3333,
+      "llmrec_encoder": 0.0
+    }
+  }
+]

@@ -1,0 +1,38 @@
+{
+  "protocol_hash": "26dcdc2dd055f396edce7ba8619e5024038e5573baf60c3a9f95b6ec307ef9ba",
+  "methods": {
+    "cbf": {
+      "users": 500,
+      "nonempty_truth_users": 71,
+      "empty_truth_users": 429,
+      "ndcg_at_10": 0.03514069545467427,
+      "ndcg_at_10_nonempty": 0.24746968630052305
+    },
+    "latest_buy": {
+      "users": 500,
+      "nonempty_truth_users": 71,
+      "empty_truth_users": 429,
+      "ndcg_at_10": 0.06422460274011026,
+      "ndcg_at_10_nonempty": 0.45228593478950885
+    },
+    "latest_buy_or_sell": {
+      "users": 500,
+      "nonempty_truth_users": 71,
+      "empty_truth_users": 429,
+      "ndcg_at_10": 0.06188902166385887,
+      "ndcg_at_10_nonempty": 0.4358381807314005
+    },
+    "popularity": {
+      "users": 500,
+      "nonempty_truth_users": 71,
+      "empty_truth_users": 429,
+      "ndcg_at_10": 0.020069146890932102,
+      "ndcg_at_10_nonempty": 0.14133202035867679
+    }
+  },
+  "custom_failures": [],
+  "excluded_rows": {
+    "reconstructed_initial_position_rows": 38019
+  },
+  "note": "Offline purchase relevance, not profitability or asset suitability."
+}
