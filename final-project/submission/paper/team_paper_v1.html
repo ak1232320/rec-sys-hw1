@@ -320,6 +320,24 @@ on the mE5 shortlist). The prefix and the fill occupy disjoint positions, so the
 <td>our run</td>
 </tr>
 <tr>
+<td>Hybrid (P): LLM ranker on the LLM-fill shortlist (control: the row above)</td>
+<td style="text-align: right;">0.0653</td>
+<td style="text-align: right;">0.4602</td>
+<td>our run</td>
+</tr>
+<tr>
+<td>Hybrid (P): LLM ranker on the mE5-fill shortlist (control: recency prefix + mE5 fill)</td>
+<td style="text-align: right;">0.0661</td>
+<td style="text-align: right;">0.4657</td>
+<td>our run</td>
+</tr>
+<tr>
+<td>Hybrid (P): LLM ranker on the popularity shortlist (control: Latest buy)</td>
+<td style="text-align: right;">0.0642</td>
+<td style="text-align: right;">0.4523</td>
+<td>our run</td>
+</tr>
+<tr>
 <td>ablation: LR prefix + popularity fill (fill change removed)</td>
 <td style="text-align: right;">0.0641</td>
 <td style="text-align: right;">0.4511</td>
@@ -357,8 +375,24 @@ is the effect of keeping the <code>latest_buy</code> prefix, not of the LLM: the
 supplied Encoder re-run with our Kaggle T4 paraphrases gives 0.0498 instead of
 0.0485; its control, with no generation, matches exactly, so we
 use the package reference.</p>
-<div class="todo">TODO (Starchenko, Patrushev): the LLM prefix and the Hybrid ranker were not run on an official
-package (GPU runs). Decide whether to run them on the GSB package or to report them as development-only.</div>
+<p><strong>Hybrid on the package</strong> (Patrushev, <code>final-project/patrushev</code>; HW3 settings, only the prompt's window set to the
+package's 60 days). The LLM reorders the 20-asset fill shortlist for the
+455 users with a free slot. On the LLM-fill shortlist it scores 0.0653
+against 0.0642 for the same shortlist in its own order
+(+0.0011 [-0.0008, +0.0033];
+4 users better, 1 worse); on the mE5 shortlist
+0.0661 against 0.0680 (-0.0019
+[-0.0043, +0.0000]; 0 better,
+3 worse), the direction seen on development; on the popularity shortlist it changes no score.
+With 71 labelled users these are a few users each, so neither interval excludes zero. All three
+stay far above the supplied Ranker (0.0350), but that gap is the <code>latest_buy</code> prefix,
+which the supplied Ranker does not keep, not the ranking. The model returns the initial order for
+378 of 455 users on the LLM-fill shortlist and
+265 on the mE5 one; 45 answers were repaired and
+2 fell back (main arm). Without the history in the prompt the LLM-fill arm scores
+0.0650. Generation: 197 s for the main arm on an M5 laptop (MLX).</p>
+<div class="todo">TODO (Starchenko): the LLM prefix was not run on an official package (GPU run). Decide whether to
+run it on the GSB package or to report it as development-only.</div>
 
 <h2>4. Failure case and limitations</h2>
 <p><strong>Traced case</strong> (official example, <code>final-project/kosychev/outputs/FAR_Trans_FKN_Final/trace_cases.json</code>).
@@ -395,15 +429,18 @@ trained on windows that end 14 months before the official cutoff. No suitability
 </tr>
 <tr>
 <td>K. Patrushev</td>
-<td>Hybrid role: LLM ranker over fill shortlists, preregistered protocol, MLX inference (M5, A100), cross-hardware check</td>
-<td>branches <code>patrushev/session2</code> (7d2dbc8), <code>patrushev/session3</code> (4bf8d34, c7ba3be)</td>
+<td>Hybrid role: zero-shot Qwen3-1.7B ranker of the 20-asset fill shortlist (popularity, LLM-embedding and mE5 orders) behind the fixed <code>latest_buy</code> prefix, history-blind ablation; protocol preregistered before the test run; failure analysis (copying, position bias); MLX inference on an M5 and an A100 with a cross-hardware check; the same arms on the official package</td>
+<td>branches <code>patrushev/session2</code> (7d2dbc8), <code>patrushev/session3</code> (4bf8d34, c7ba3be, d444c07); <code>final-project/patrushev</code></td>
 </tr>
 </tbody>
 </table>
-<div class="todo">TODO (each member): confirm or edit your row, and add what you personally verified by hand
+<div class="todo">TODO (Kosychev, Starchenko): confirm or edit your row, and add what you personally verified by hand
 for the final version. Kosychev's hand checks so far cover HW3 (one customer's blend score and nDCG by
 calculator, the supplied-Encoder reproduction, the model inputs); the official-package results are not yet hand-checked.</div>
 
+<p><strong>Hand checks (Patrushev).</strong> One HW3 test window recomputed by hand from <code>transactions.csv</code> (customer
+<code>BF199955…</code> at 2021-09-01: the only new purchase sits at position 11 of the LLM-fill shortlist, outside the
+control's 9 free slots, and at rank 2 of the ranked fill: nDCG@10 = 1/log<sub>2</sub>3 = 0.6309 against 0).</p>
 <p><strong>Reproduce the submitted file</strong> (Python 3.12, numpy 2.3; standard library for the LR and the evaluator):
 <code>python final-project/submission/src/team_pipeline.py --package &lt;package folder&gt;</code> writes
 <code>final-project/submission/outputs/&lt;package&gt;/predictions.csv</code> (method <code>lr_prefix_e5_fill</code>, 5,000 rows; sha256
@@ -414,8 +451,8 @@ The same run reproduces Starchenko's HW2 LR result on the 100 teaching users exa
 end-to-end generation of all five arms for 500 users 6.3 s,
 of which data loading 5.7 s and the final fill 0.13 s;
 preprocessing: mE5 vectors computed once on a Kaggle T4 (1.8 s for 736 texts) and stored in the repository.</p>
-<p><strong>AI usage.</strong> All three members used AI coding assistants (Kosychev and Starchenko: Claude Code; Patrushev: an
-AI assistant, see his reports); they wrote the code and drafts. Every number in this paper is rendered from run
+<p><strong>AI usage.</strong> All three members used AI coding assistants (Claude Code; Patrushev with Claude Opus 5.5, see his
+reports); they wrote the code and drafts. Every number in this paper is rendered from run
 outputs; automated checks are listed in Section 5 and in each folder's README.</p>
 <h2>References</h2>
 <p>[1] J. Sanz-Cruzado, N. Droukas, and R. McCreadie, "FAR-Trans: An Investment Dataset for Financial Asset Recommendation," IJCAI-24 Workshop on Recommender Systems in Finance, 2024. https://arxiv.org/abs/2407.08692</p>
