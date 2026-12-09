@@ -341,7 +341,8 @@ slides['credit'] = f'''<section id="credit">
 </section>
 '''
 
-ORDER = ['cover', 'task', 'rule', 'question', 'fair', 'devchart', 'why', 'official', 'failure', 'evidence', 'credit']
+exec((Path(__file__).with_name('detailed_slides.py')).read_text(encoding='utf-8'))
+ORDER = DETAILED_ORDER
 OUT.mkdir(parents=True, exist_ok=True)
 for sid in ORDER:
     (OUT / f'{sid}.html').write_text(slides[sid], encoding='utf-8')
