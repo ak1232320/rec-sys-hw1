@@ -1,0 +1,37 @@
+{
+  "set": "demo",
+  "cutoffs": [
+    "2021-06-01"
+  ],
+  "shortlist": 20,
+  "lambda_star": {
+    "llm": 0.75,
+    "e5": 0.03
+  },
+  "embedding_models": [
+    {
+      "key": "qwen3_embedding_0.6b",
+      "repo": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3"
+    },
+    {
+      "key": "multilingual_e5_base",
+      "repo": "intfloat/multilingual-e5-base",
+      "revision": "835193815a3936a24a0ee7dc9e3d48c1fbb19c55"
+    }
+  ],
+  "blocks": [
+    {
+      "cutoff": "2021-06-01",
+      "end_exclusive": "2021-07-01",
+      "eligible_assets": 767,
+      "warm_users": 10404,
+      "labelled_users": 1178,
+      "windows": 100,
+      "windows_with_free_slot": 91,
+      "protocol_hash_all_warm": "8645343ad810615aed56c65afaff9bf7d0ab4638fbd8005b4d6738b27016ab80",
+      "protocol_hash_demo_100": "50efd4aeb415ba6f0c66dd0793a7c2033cdc32a42b86b58eebbca3e81eaf3417",
+      "preparation_seconds": 3.45
+    }
+  ]
+}

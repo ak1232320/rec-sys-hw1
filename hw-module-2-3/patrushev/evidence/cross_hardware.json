@@ -1,0 +1,43 @@
+{
+  "R_llm": {
+    "windows": 4681,
+    "identical_text": 3520,
+    "identical_picks": 4040,
+    "status_m5": {
+      "fallback": 46,
+      "valid": 3462,
+      "repaired": 1173
+    },
+    "status_a100": {
+      "fallback": 49,
+      "valid": 3426,
+      "repaired": 1206
+    },
+    "all_warm_macro_m5": 0.05379289835134284,
+    "all_warm_macro_a100": 0.05378613072104032,
+    "paired_a100_minus_m5_labelled": {
+      "windows": 7700,
+      "customers": 3608,
+      "better": 24,
+      "worse": 27,
+      "equal": 7649,
+      "mean_diff": -9.963103858592555e-05,
+      "ci95_customer_bootstrap": [
+        -0.0005195264114350927,
+        0.00029305043386996426
+      ]
+    }
+  },
+  "R_e5_m5_partial_vs_a100": {
+    "windows": 544,
+    "identical_text": 408,
+    "identical_picks": 448,
+    "status_m5": {
+      "valid": 544
+    },
+    "status_a100": {
+      "valid": 543,
+      "repaired": 1
+    }
+  }
+}

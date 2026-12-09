@@ -1,0 +1,64 @@
+{
+  "references": [
+    {
+      "key": "fartrans",
+      "ieee": "J. Sanz-Cruzado, N. Droukas, and R. McCreadie, &ldquo;FAR-Trans: An investment dataset for financial asset recommendation,&rdquo; presented at the IJCAI-2024 Workshop on Recommender Systems in Finance (Fin-RecSys), Jeju, South Korea, Aug. 2024. [Online]. Available: https://arxiv.org/abs/2407.08692. [Accessed: 2026-11-18].",
+      "verified": "HW7/HW8 (Crossref, arXiv, DataCite, full texts)"
+    },
+    {
+      "key": "dataset",
+      "ieee": "J. Sanz-Cruzado Puig, N. Droukas, and R. McCreadie, &ldquo;FAR-Trans: An investment dataset for financial asset recommendation,&rdquo; University of Glasgow, 2024. [Dataset]. doi: 10.5525/gla.researchdata.1658.",
+      "verified": "HW7/HW8 (Crossref, arXiv, DataCite, full texts)"
+    },
+    {
+      "key": "llmrank",
+      "ieee": "Y. Hou, J. Zhang, Z. Lin, H. Lu, R. Xie, J. McAuley, and W. X. Zhao, &ldquo;Large language models are zero-shot rankers for recommender systems,&rdquo; in <i>Advances in Information Retrieval (ECIR 2024), Part II</i>, Lecture Notes in Computer Science. Cham, Switzerland: Springer, 2024, pp. 364&ndash;381, doi: 10.1007/978-3-031-56060-6_24.",
+      "verified": "HW7/HW8 (Crossref, arXiv, DataCite, full texts)"
+    },
+    {
+      "key": "li23",
+      "ieee": "M. Li, A. Vardasbi, A. Yates, and M. de Rijke, &ldquo;Repetition and exploration in sequential recommendation,&rdquo; in Proc. 46th Int. ACM SIGIR Conf. Res. Develop. Inf. Retrieval (SIGIR &rsquo;23), Taipei, Taiwan, 2023, pp. 2532&ndash;2541, doi: 10.1145/3539618.3591914.",
+      "verified": "HW7/HW8 (Crossref, arXiv, DataCite, full texts)"
+    },
+    {
+      "key": "cao26",
+      "ieee": "Y. Cao et al., &ldquo;Beyond ranking accuracy: Evaluating LLM-cited feature rationales for next basket repurchase recommendation,&rdquo; presented at the RecSys 2026 Workshop on Agentic and Generative AI for E-Commerce, 2026. [Online]. Available: https://arxiv.org/abs/2608.30333. [Accessed: 2026-11-18].",
+      "verified": "HW7/HW8 (Crossref, arXiv, DataCite, full texts)"
+    },
+    {
+      "key": "flarko",
+      "ieee": "F. Spadea and O. Seneviratne, &ldquo;Aligning language models with investor and market behavior for financial recommendations,&rdquo; in Proc. 6th ACM Int. Conf. AI in Finance (ICAIF &rsquo;25), Singapore, 2025, pp. 509&ndash;517, doi: 10.1145/3768292.3770399.",
+      "verified": "HW7/HW8 (Crossref, arXiv, DataCite, full texts)"
+    },
+    {
+      "key": "qwen3emb",
+      "ieee": "Y. Zhang et al., &ldquo;Qwen3 Embedding: Advancing text embedding and reranking through foundation models,&rdquo; 2025, arXiv:2506.05176.",
+      "verified": "HW7/HW8 (Crossref, arXiv, DataCite, full texts)"
+    },
+    {
+      "key": "qwen3",
+      "ieee": "A. Yang et al., &ldquo;Qwen3 technical report,&rdquo; 2025, arXiv:2505.09388.",
+      "verified": "HW7/HW8 (Crossref, arXiv, DataCite, full texts)"
+    },
+    {
+      "key": "me5",
+      "verified": "2026-12-02, Hugging Face Papers API for arXiv:2402.05672 (title, authors, date)",
+      "ieee": "L. Wang, N. Yang, X. Huang, L. Yang, R. Majumder, and F. Wei, &ldquo;Multilingual E5 text embeddings: A technical report,&rdquo; 2024, arXiv:2402.05672."
+    },
+    {
+      "key": "course",
+      "verified": "2026-12-02, git ls-remote HEAD = 86df0e8; byte-identical copies in hw-module-2-3/course",
+      "ieee": "S. Jin, &ldquo;RecSys-LLMs: FAR-Trans starter and LLM baselines (project/far-trans, project/far-trans-llm),&rdquo; GitHub repository, commit 86df0e8, 2026. [Online]. Available: https://github.com/dryjins/RecSys-LLMs"
+    },
+    {
+      "key": "kosychev3",
+      "verified": "2026-12-02, read hw-module-2-3/report/report.md and outputs at commit c6f20ae; main run reproduced",
+      "ieee": "A. Kosychev, &ldquo;A popularity prior makes an LLM-embedding fill safe, not better: A tuned-then-tested encoder study on FAR-Trans,&rdquo; LLM4Rec Session 3 report, team Name, 2026. [Online]. Available: https://github.com/ak1232320/rec-sys-hw1 (folder hw-module-2-3, commit 2b711ad)"
+    },
+    {
+      "key": "starchenko3",
+      "verified": "2026-12-02, read report.tex and results on branch starchenko/session3-order-bias (c224132)",
+      "ieee": "M. Starchenko, &ldquo;Does a small LLM rerank by purchase facts or by listing order? A development-scale test on FAR-Trans,&rdquo; LLM4Rec Session 3 report, team Name, 2026. [Online]. Available: https://github.com/ak1232320/rec-sys-hw1 (branch starchenko/session3-order-bias, commit dce0640)"
+    }
+  ]
+}

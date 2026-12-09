@@ -1,0 +1,310 @@
+{
+  "set": "test",
+  "arms": {
+    "R_pop": {
+      "windows_with_free_slot": 4681,
+      "status": {
+        "repaired": 1183,
+        "valid": 3449,
+        "fallback": 49
+      },
+      "problems": {
+        "object items": 1144,
+        "array is not valid JSON": 20,
+        "no JSON array": 15,
+        "unknown id": 49,
+        "too many ids": 16,
+        "too few ids": 23
+      },
+      "distinct_answers": 673,
+      "most_common_answer": {
+        "free": 9,
+        "ids": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8",
+          "C9"
+        ],
+        "windows": 627
+      },
+      "windows_whose_answer_recurs_10_plus_times": 3512,
+      "answers_skipping_all_initial_slots": 579,
+      "fill_identical_to_control": 3288,
+      "fill_reordered_only": 1,
+      "fill_assets_swapped": 1392,
+      "picked_position_mean": 5.23,
+      "picked_within_initial_slots_share": 0.8543,
+      "kendall_tau_to_initial_mean": 0.9298,
+      "kendall_tau_equal_1_share": 0.937,
+      "swapped_in": {
+        "n": 3854,
+        "pop_rank_median": 15.0,
+        "share_matching_history_subcategory_or_sector": 0.7026
+      },
+      "swapped_out": {
+        "n": 3854,
+        "pop_rank_median": 5.0,
+        "share_matching_history_subcategory_or_sector": 0.4564
+      },
+      "new_purchases_gained_vs_control": 65,
+      "new_purchases_lost_vs_control": 67,
+      "distinct_assets_in_fills": 33,
+      "distinct_assets_in_control_fills": 13
+    },
+    "R_llm": {
+      "windows_with_free_slot": 4681,
+      "status": {
+        "repaired": 1173,
+        "valid": 3462,
+        "fallback": 46
+      },
+      "problems": {
+        "object items": 1151,
+        "array is not valid JSON": 22,
+        "no JSON array": 14,
+        "too few ids": 18,
+        "unknown id": 30,
+        "too many ids": 4
+      },
+      "distinct_answers": 671,
+      "most_common_answer": {
+        "free": 9,
+        "ids": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8",
+          "C9"
+        ],
+        "windows": 632
+      },
+      "windows_whose_answer_recurs_10_plus_times": 3571,
+      "answers_skipping_all_initial_slots": 673,
+      "fill_identical_to_control": 3336,
+      "fill_reordered_only": 2,
+      "fill_assets_swapped": 1343,
+      "picked_position_mean": 5.28,
+      "picked_within_initial_slots_share": 0.8543,
+      "kendall_tau_to_initial_mean": 0.9236,
+      "kendall_tau_equal_1_share": 0.935,
+      "swapped_in": {
+        "n": 3862,
+        "pop_rank_median": 16.0,
+        "share_matching_history_subcategory_or_sector": 0.6587
+      },
+      "swapped_out": {
+        "n": 3862,
+        "pop_rank_median": 5.0,
+        "share_matching_history_subcategory_or_sector": 0.478
+      },
+      "new_purchases_gained_vs_control": 62,
+      "new_purchases_lost_vs_control": 67,
+      "distinct_assets_in_fills": 34,
+      "distinct_assets_in_control_fills": 17
+    },
+    "R_e5": {
+      "windows_with_free_slot": 4681,
+      "status": {
+        "repaired": 1010,
+        "valid": 3537,
+        "fallback": 134
+      },
+      "problems": {
+        "object items": 984,
+        "too few ids": 12,
+        "unknown id": 43,
+        "array is not valid JSON": 114,
+        "no JSON array": 8,
+        "too many ids": 14,
+        "object instead of array": 8
+      },
+      "distinct_answers": 1322,
+      "most_common_answer": {
+        "free": 9,
+        "ids": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8",
+          "C9"
+        ],
+        "windows": 481
+      },
+      "windows_whose_answer_recurs_10_plus_times": 2680,
+      "answers_skipping_all_initial_slots": 1586,
+      "fill_identical_to_control": 2342,
+      "fill_reordered_only": 3,
+      "fill_assets_swapped": 2336,
+      "picked_position_mean": 7.79,
+      "picked_within_initial_slots_share": 0.6347,
+      "kendall_tau_to_initial_mean": 0.7515,
+      "kendall_tau_equal_1_share": 0.7582,
+      "swapped_in": {
+        "n": 9534,
+        "pop_rank_median": 19.0,
+        "share_matching_history_subcategory_or_sector": 0.6897
+      },
+      "swapped_out": {
+        "n": 9534,
+        "pop_rank_median": 8.0,
+        "share_matching_history_subcategory_or_sector": 0.9009
+      },
+      "new_purchases_gained_vs_control": 68,
+      "new_purchases_lost_vs_control": 275,
+      "distinct_assets_in_fills": 83,
+      "distinct_assets_in_control_fills": 67
+    },
+    "R_llm_blind": {
+      "windows_with_free_slot": 4681,
+      "status": {
+        "valid": 3719,
+        "repaired": 732,
+        "fallback": 230
+      },
+      "problems": {
+        "object instead of array": 302,
+        "object items": 403,
+        "no JSON array": 54,
+        "array is not valid JSON": 153,
+        "too many ids": 27,
+        "duplicate id": 3,
+        "too few ids": 3,
+        "unknown id": 51
+      },
+      "distinct_answers": 945,
+      "most_common_answer": {
+        "free": 9,
+        "ids": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8",
+          "C9"
+        ],
+        "windows": 555
+      },
+      "windows_whose_answer_recurs_10_plus_times": 3008,
+      "answers_skipping_all_initial_slots": 450,
+      "fill_identical_to_control": 2562,
+      "fill_reordered_only": 4,
+      "fill_assets_swapped": 2115,
+      "picked_position_mean": 5.65,
+      "picked_within_initial_slots_share": 0.789,
+      "kendall_tau_to_initial_mean": 0.9419,
+      "kendall_tau_equal_1_share": 0.9075,
+      "swapped_in": {
+        "n": 5508,
+        "pop_rank_median": 14.0,
+        "share_matching_history_subcategory_or_sector": 0.7809
+      },
+      "swapped_out": {
+        "n": 5508,
+        "pop_rank_median": 5.0,
+        "share_matching_history_subcategory_or_sector": 0.5743
+      },
+      "new_purchases_gained_vs_control": 67,
+      "new_purchases_lost_vs_control": 92,
+      "distinct_assets_in_fills": 33,
+      "distinct_assets_in_control_fills": 17
+    }
+  },
+  "headroom_exploratory": {
+    "pop": {
+      "control": "pop_fill",
+      "control_all_warm": 0.05365045383321415,
+      "oracle_reorder_all_warm": 0.05688660471118993,
+      "windows_with_new_purchase": 1845,
+      "new_not_in_shortlist": 779,
+      "new_in_initial_slots": 499,
+      "new_only_in_shortlist_tail": 567
+    },
+    "llm": {
+      "control": "llm_blend",
+      "control_all_warm": 0.05379898339837238,
+      "oracle_reorder_all_warm": 0.05712854901145572,
+      "windows_with_new_purchase": 1845,
+      "new_not_in_shortlist": 733,
+      "new_in_initial_slots": 542,
+      "new_only_in_shortlist_tail": 570
+    },
+    "e5": {
+      "control": "e5_blend",
+      "control_all_warm": 0.054297871068378106,
+      "oracle_reorder_all_warm": 0.05730472320274538,
+      "windows_with_new_purchase": 1845,
+      "new_in_initial_slots": 675,
+      "new_only_in_shortlist_tail": 478,
+      "new_not_in_shortlist": 692
+    }
+  },
+  "examples_R_llm": {
+    "missed": {
+      "key": "2021-06-01|06c4f9f786b9f6eb",
+      "free": 9,
+      "past_assets": 1,
+      "new_purchase_shortlist_positions": [
+        18,
+        19
+      ],
+      "picked": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C8",
+        "C9"
+      ],
+      "status": "valid",
+      "ndcg_llm_blend": 0.0,
+      "ndcg_R_llm": 0.0
+    },
+    "loss": {
+      "key": "2021-06-01|0eb0d8e506228447",
+      "free": 9,
+      "past_assets": 1,
+      "new_purchase_shortlist_positions": [
+        2
+      ],
+      "picked": [
+        "C15",
+        "C16",
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "status": "valid",
+      "ndcg_llm_blend": 0.5,
+      "ndcg_R_llm": 0.31546487678572877
+    }
+  },
+  "ablation": {
+    "windows": 4681,
+    "R_llm_fill_equals_R_llm_blind_fill": 2101,
+    "R_llm_changed_vs_control": 1345,
+    "of_which_blind_makes_same_fill": 165
+  }
+}

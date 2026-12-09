@@ -1,0 +1,88 @@
+{
+  "key": "2021-09-01|ba5849cdc7816a32",
+  "customer": "BF199955E95188FA3C50",
+  "cutoff": "2021-09-01",
+  "window_end_exclusive": "2021-10-01",
+  "raw_transactions": [
+    {
+      "ISIN": "GRF000025004",
+      "transactionType": "Buy",
+      "timestamp": "2021-04-09"
+    },
+    {
+      "ISIN": "GRF000093002",
+      "transactionType": "Buy",
+      "timestamp": "2021-09-20"
+    }
+  ],
+  "asset_names": {
+    "GRF000025004": "DELUBFB Delos USD Bond Fund",
+    "GRF000093002": "DELOS GREEK GROW-DOMEST BOND"
+  },
+  "prefix": [
+    "GRF000025004"
+  ],
+  "free": 9,
+  "relevant": [
+    "GRF000093002"
+  ],
+  "new": [
+    "GRF000093002"
+  ],
+  "relevant_position_in_shortlist": {
+    "GRF000093002": 11
+  },
+  "llm_answer_text": "```json\n[\n  \"C11\", \"C12\", \"C13\", \"C14\", \"C15\", \"C16\", \"C17\", \"C19\", \"C20\"\n]\n```",
+  "llm_answer_status": "valid",
+  "llm_answer_problems": [],
+  "llm_picked_ids": [
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C16",
+    "C17",
+    "C19",
+    "C20"
+  ],
+  "lists": {
+    "llm_blend": [
+      "GRF000025004",
+      "GRS003003035",
+      "GRS015003007",
+      "GRC5091217D9",
+      "GRC4261213D5",
+      "GRS014003032",
+      "GRS323003012",
+      "GRS393503008",
+      "GRS419003009",
+      "GRS434003000"
+    ],
+    "R_llm": [
+      "GRF000025004",
+      "GRF000093002",
+      "GRS495003006",
+      "GRS260333000",
+      "GRS191213008",
+      "GRS298343005",
+      "GRS518003009",
+      "GRS395363005",
+      "GRS314003005",
+      "GRS343313003"
+    ]
+  },
+  "rank_of_relevant": {
+    "llm_blend": {
+      "GRF000093002": null
+    },
+    "R_llm": {
+      "GRF000093002": 2
+    }
+  },
+  "ndcg_at_10": {
+    "llm_blend": 0.0,
+    "R_llm": 0.6309297535714575
+  },
+  "equals_evaluate_rows": true
+}
