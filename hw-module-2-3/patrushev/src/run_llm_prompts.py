@@ -75,8 +75,12 @@ def main():
             print(f'{arms[0]}: {b + len(chunk)}/{len(order)} in {gen_s:.0f} s', flush=True)
 
     gpu = os.environ.get('CUDA_VISIBLE_DEVICES', '')
-    smi = subprocess.run(['nvidia-smi', *(['-i', gpu] if gpu else []), '--query-gpu=name,memory.total,driver_version',
-                          '--format=csv,noheader'], capture_output=True, text=True).stdout.strip()
+    try:                                                         # NVIDIA machine
+        smi = subprocess.run(['nvidia-smi', *(['-i', gpu] if gpu else []), '--query-gpu=name,memory.total,driver_version',
+                              '--format=csv,noheader'], capture_output=True, text=True).stdout.strip()
+    except FileNotFoundError:                                    # Apple silicon (Metal)
+        sysctl = lambda k: subprocess.run(['sysctl', '-n', k], capture_output=True, text=True).stdout.strip()
+        smi = f"{sysctl('machdep.cpu.brand_string')}, {int(sysctl('hw.memsize') or 0) // 2**30} GB unified memory"
     meta_path = Path(args.meta)
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {'arms': {}}
     prev = meta['arms'].get(arms[0], {'windows': 0, 'generation_seconds': 0.0})

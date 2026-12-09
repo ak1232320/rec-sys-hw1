@@ -97,8 +97,25 @@ supplied Encoder re-run with our Kaggle T4 paraphrases gives {{offk:metrics.llmr
 {{off:package_reference_metrics.llmrec_encoder.ndcg_at_10}}; its control, with no generation, matches exactly, so we
 use the package reference.
 
-<div class="todo">TODO (Starchenko, Patrushev): the LLM prefix and the Hybrid ranker were not run on an official
-package (GPU runs). Decide whether to run them on the GSB package or to report them as development-only.</div>
+**Hybrid on the package** (Patrushev, `final-project/patrushev`; HW3 settings, only the prompt's window set to the
+package's {{offp:prompt_window_days|d}} days). The LLM reorders the 20-asset fill shortlist for the
+{{offp:users_with_free_slot|d}} users with a free slot. On the LLM-fill shortlist it scores {{offp:metrics.R_llm.ndcg_at_10}}
+against {{offp:metrics.llm_blend.ndcg_at_10}} for the same shortlist in its own order
+({{offp:paired_vs.R_llm-llm_blend.mean_diff|+.4f}} [{{offp:paired_vs.R_llm-llm_blend.ci95.0|+.4f}}, {{offp:paired_vs.R_llm-llm_blend.ci95.1|+.4f}}];
+{{offp:paired_vs.R_llm-llm_blend.better|d}} users better, {{offp:paired_vs.R_llm-llm_blend.worse|d}} worse); on the mE5 shortlist
+{{offp:metrics.R_e5.ndcg_at_10}} against {{offp:metrics.e5_blend.ndcg_at_10}} ({{offp:paired_vs.R_e5-e5_blend.mean_diff|+.4f}}
+[{{offp:paired_vs.R_e5-e5_blend.ci95.0|+.4f}}, {{offp:paired_vs.R_e5-e5_blend.ci95.1|+.4f}}]; {{offp:paired_vs.R_e5-e5_blend.better|d}} better,
+{{offp:paired_vs.R_e5-e5_blend.worse|d}} worse), the direction seen on development; on the popularity shortlist it changes no score.
+With {{off:protocol.nonempty_truth|d}} labelled users these are a few users each, so neither interval excludes zero. All three
+stay far above the supplied Ranker ({{offp:supplied_ranker_reference.ndcg_at_10}}), but that gap is the `latest_buy` prefix,
+which the supplied Ranker does not keep, not the ranking. The model returns the initial order for
+{{offp:diagnostics.R_llm.fill_identical_to_control|d}} of {{offp:users_with_free_slot|d}} users on the LLM-fill shortlist and
+{{offp:diagnostics.R_e5.fill_identical_to_control|d}} on the mE5 one; {{offp:answer_status.R_llm.repaired|d}} answers were repaired and
+{{offp:answer_status.R_llm.fallback|d}} fell back (main arm). Without the history in the prompt the LLM-fill arm scores
+{{offp:metrics.R_llm_blind.ndcg_at_10}}. Generation: {{offp:generation.seconds_per_arm.R_llm|.0f}} s for the main arm on an M5 laptop (MLX).
+
+<div class="todo">TODO (Starchenko): the LLM prefix was not run on an official package (GPU run). Decide whether to
+run it on the GSB package or to report it as development-only.</div>
 
 ## 4. Failure case and limitations
 
@@ -122,11 +139,15 @@ trained on windows that end 14 months before the official cutoff. No suitability
 |---|---|---|
 | A. Kosychev | Encoder role: LLM-embedding fill, popularity prior, shuffled ablation, matched spaces; development protocol; Kaggle inference (embeddings, supplied-Encoder paraphrases); HW2 merge; official-package runs; final pipeline integration; this draft | `hw-module-2-2`, `hw-module-2-3`, `final-project` (commits 62e0fdb, 2b711ad, 95ce0d8) |
 | M. Starchenko | Ranker role: zero-shot LLM prefix, LR control (used in the final method), listing-order control and permutation ablation, course LLMRank re-run | branches `starchenko/session2-prefix-rerank` (bb64f11), `starchenko/session3-order-bias` (dce0640); `hw-module-2-1/experiments/starchenko` |
-| K. Patrushev | Hybrid role: LLM ranker over fill shortlists, preregistered protocol, MLX inference (M5, A100), cross-hardware check | branches `patrushev/session2` (7d2dbc8), `patrushev/session3` (4bf8d34, c7ba3be) |
+| K. Patrushev | Hybrid role: zero-shot Qwen3-1.7B ranker of the 20-asset fill shortlist (popularity, LLM-embedding and mE5 orders) behind the fixed `latest_buy` prefix, history-blind ablation; protocol preregistered before the test run; failure analysis (copying, position bias); MLX inference on an M5 and an A100 with a cross-hardware check; the same arms on the official package | branches `patrushev/session2` (7d2dbc8), `patrushev/session3` (4bf8d34, c7ba3be, d444c07); `final-project/patrushev` |
 
-<div class="todo">TODO (each member): confirm or edit your row, and add what you personally verified by hand
+<div class="todo">TODO (Kosychev, Starchenko): confirm or edit your row, and add what you personally verified by hand
 for the final version. Kosychev's hand checks so far cover HW3 (one customer's blend score and nDCG by
 calculator, the supplied-Encoder reproduction, the model inputs); the official-package results are not yet hand-checked.</div>
+
+**Hand checks (Patrushev).** One HW3 test window recomputed by hand from `transactions.csv` (customer
+`BF199955…` at 2021-09-01: the only new purchase sits at position 11 of the LLM-fill shortlist, outside the
+control's 9 free slots, and at rank 2 of the ranked fill: nDCG@10 = 1/log<sub>2</sub>3 = 0.6309 against 0).
 
 **Reproduce the submitted file** (Python 3.12, numpy 2.3; standard library for the LR and the evaluator):
 `python final-project/submission/src/team_pipeline.py --package <package folder>` writes
@@ -139,8 +160,8 @@ end-to-end generation of all five arms for 500 users {{off:timing_seconds.end_to
 of which data loading {{off:timing_seconds.of_which_data_loading|.1f}} s and the final fill {{off:timing_seconds.of_which_final_fill|.2f}} s;
 preprocessing: mE5 vectors computed once on a Kaggle T4 (1.8 s for 736 texts) and stored in the repository.
 
-**AI usage.** All three members used AI coding assistants (Kosychev and Starchenko: Claude Code; Patrushev: an
-AI assistant, see his reports); they wrote the code and drafts. Every number in this paper is rendered from run
+**AI usage.** All three members used AI coding assistants (Claude Code; Patrushev with Claude Opus 5.5, see his
+reports); they wrote the code and drafts. Every number in this paper is rendered from run
 outputs; automated checks are listed in Section 5 and in each folder's README.
 
 ## References

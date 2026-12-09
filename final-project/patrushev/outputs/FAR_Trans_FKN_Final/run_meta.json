@@ -1,0 +1,46 @@
+{
+  "arms": {
+    "R_llm": {
+      "windows": 455,
+      "generation_seconds": 196.6
+    },
+    "R_e5": {
+      "windows": 455,
+      "generation_seconds": 221.8
+    },
+    "R_pop": {
+      "windows": 455,
+      "generation_seconds": 235.9
+    },
+    "R_llm_blind": {
+      "windows": 455,
+      "generation_seconds": 228.7
+    }
+  },
+  "model": "Qwen/Qwen3-1.7B",
+  "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "runtime": "mlx-lm batch_generate",
+  "versions": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "transformers": "5.25.0",
+    "numpy": "2.3.5"
+  },
+  "device": "Device(gpu, 0)",
+  "platform": "macOS-26.5.1-arm64-arm-64bit",
+  "machine": "Apple M5, 24 GB unified memory",
+  "decoding": "greedy (temp 0), thinking off",
+  "max_tokens": 96,
+  "batch": 32,
+  "completion_batch_size": 32,
+  "prefill_batch_size": 8,
+  "model_load_seconds": 0.8,
+  "mlx_memory_limit_gb": null,
+  "mlx_cache_limit_gb": null,
+  "peak_memory_gb": {
+    "R_llm": 13.92,
+    "R_e5": 13.59,
+    "R_pop": 13.58,
+    "R_llm_blind": 10.14
+  }
+}

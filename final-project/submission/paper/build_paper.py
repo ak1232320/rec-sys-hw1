@@ -2,7 +2,8 @@
 
 Numbers come from the run outputs, never typed by hand:
   {{src:path|fmt}}   value from a JSON source: dev (outputs/dev_summary.json), off (team pipeline on the
-                     package), offk (Kosychev's package run); fmt: .4f default, d, +.4f, .1f, pct
+                     package), offk (Kosychev's package run), offp (Patrushev's package run);
+                     fmt: .4f default, d, +.4f, .1f, pct
   {{table:dev}}, {{table:official}}, {{table:paired}}
 Run:  py -3.12 final-project/submission/paper/build_paper.py   (needs `markdown` and `playwright`)
 """
@@ -19,7 +20,8 @@ PACKAGE = 'FAR_Trans_FKN_Final'
 OUT_PDF = HERE / 'team_paper_v1.pdf'
 SOURCES = {'dev': SUB / 'outputs' / 'dev_summary.json',
            'off': SUB / 'outputs' / PACKAGE / 'team_metrics.json',
-           'offk': SUB.parent / 'kosychev' / 'outputs' / PACKAGE / 'official_metrics.json'}
+           'offk': SUB.parent / 'kosychev' / 'outputs' / PACKAGE / 'official_metrics.json',
+           'offp': SUB.parent / 'patrushev' / 'outputs' / PACKAGE / 'official_metrics.json'}
 DATA = {k: json.loads(p.read_text(encoding='utf-8')) for k, p in SOURCES.items()}
 
 
@@ -78,6 +80,7 @@ def paired_table():
 
 def official_table():
     m, ref, k = DATA['off']['metrics'], DATA['off']['package_reference_metrics'], DATA['offk']['metrics']
+    p = DATA['offp']['metrics']
     t = DATA['off']['timing_seconds']
     rows = ['| Method | nDCG@10, all 500 | nDCG@10, 71 with purchases | Source |', '|---|---:|---:|---|']
     spec = [('Popularity', ref['popularity'], 'package reference = our run'), ('CBF', ref['cbf'], 'package reference = our run'),
@@ -88,6 +91,9 @@ def official_table():
             ('Supplied LLM Ranker on CBF candidates', ref['llmrank'], 'package reference (not re-run)'),
             ('Ranker control: unchanged candidate order', ref['candidate_order_first10'], 'package reference'),
             ('LLM-embedding fill + prior (K)', k['llm_blend'], 'our run'),
+            ('Hybrid (P): LLM ranker on the LLM-fill shortlist (control: the row above)', p['R_llm'], 'our run'),
+            ('Hybrid (P): LLM ranker on the mE5-fill shortlist (control: recency prefix + mE5 fill)', p['R_e5'], 'our run'),
+            ('Hybrid (P): LLM ranker on the popularity shortlist (control: Latest buy)', p['R_pop'], 'our run'),
             ('ablation: LR prefix + popularity fill (fill change removed)', m['lr_pop'], 'our run'),
             ('ablation: recency prefix + mE5 fill (prefix change removed)', m['e5_fill'], 'our run'),
             ('ablation: LR prefix + LLM-embedding fill (mE5 → LLM)', m['lr_llm'], 'our run'),

@@ -1,0 +1,24 @@
+{
+  "package": "FAR_Trans_FKN_Final",
+  "protocol": {
+    "cutoff": "2021-09-01",
+    "end_exclusive": "2021-10-31",
+    "horizon_days": 60,
+    "users": 500,
+    "eligible_assets": 785,
+    "nonempty_truth": 71
+  },
+  "protocol_json_sha256": "350165674ae34fbc8cad25051ee86eeae5930690bd96b4f6c65b6ef0af8e629d",
+  "prompt_window_days": 60,
+  "lambda": {
+    "llm": 0.75,
+    "e5": 0.03
+  },
+  "shortlist": 20,
+  "users": 500,
+  "users_with_free_slot": 455,
+  "labelled_users": 71,
+  "labelled_users_with_new_asset": 39,
+  "prompts_per_arm": 455,
+  "preparation_seconds": 2.53
+}
