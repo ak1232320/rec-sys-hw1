@@ -1,5 +1,10 @@
-"""Download the models one after another (the link is ~6-11 MB/s) and record the resolved revisions."""
+"""Download the models one after another (the link is ~6-11 MB/s) and record the resolved revisions.
+
+Usage: python download.py                       the three models of the first runs
+       python download.py NAME=REPO [...]        others, e.g. qwen3-8b=Qwen/Qwen3-8B
+"""
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -11,6 +16,8 @@ MODELS = [  # (local name, repo): the generator first, it is needed first
     ('me5-base', 'intfloat/multilingual-e5-base'),
     ('qwen3-emb-8b', 'Qwen/Qwen3-Embedding-8B'),
 ]
+if len(sys.argv) > 1:
+    MODELS = [tuple(a.split('=', 1)) for a in sys.argv[1:]]
 PINNED = {'intfloat/multilingual-e5-base': '835193815a3936a24a0ee7dc9e3d48c1fbb19c55'}  # as in HW2
 
 api = HfApi()

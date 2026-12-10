@@ -17,6 +17,8 @@ labelled user-windows with a customer bootstrap. Only the vector spaces are new:
   blftL BLaIR-large fine-tuned on FAR-Trans co-purchase pairs        domain-adapted RecSys LLM encoder
   blftB BLaIR-base, same fine-tune                                   (server/train_blair.py, pairs < 2020-07-01)
   cooc  PPMI co-purchase rows of the same pairs (no text, no model)  classical twin of the fine-tune
+  e5ft  mE5-base, same fine-tune (server/train_emb_ft.py)            is it the fine-tune or the model?
+  q8ft  Qwen3-Embedding-8B, same fine-tune with LoRA                 large LLM encoder, domain-adapted
 
 The LR prefix is then combined with each fill by the exact additivity used in team3.py.
 Run (from the repository root): python final-project/starchenko/eval_llm_fill.py [ROWS_OUT.jsonl.gz]
@@ -47,8 +49,10 @@ NEW = {'q8': 'q8_orig', 'e5x': 'e5_enr', 'e5s': 'e5_shuf', 'q8x': 'q8_enr'}
 BLAIR = {'blb': 'blb_orig', 'bll': 'bll_orig', 'bllx': 'bll_enr'}
 # fine-tuned BLaIR (embedded from the same asset_texts.json, sha256 2effcc3d...) and the co-purchase
 # twin (build_blair_pairs.py, rows in the exported text order by construction)
-TUNED = {'blftL': 'blftL_orig', 'blftB': 'blftB_orig', 'cooc': 'cooc_orig'}
-SPACES = ('e5', 'llm', 'q8', 'e5x', 'e5s', 'q8x', 'blb', 'bll', 'bllx', 'blftL', 'blftB', 'cooc')
+TUNED = {'blftL': 'blftL_orig', 'blftB': 'blftB_orig', 'cooc': 'cooc_orig',
+         'e5ft': 'e5ft_orig', 'q8ft': 'q8ft_orig'}
+SPACES = ('e5', 'llm', 'q8', 'e5x', 'e5s', 'q8x', 'blb', 'bll', 'bllx', 'blftL', 'blftB', 'cooc',
+          'e5ft', 'q8ft')
 ARMS = ('pop_fill',) + tuple(f'{s}_blend' for s in SPACES)
 PAIRS = (('e5x_blend', 'e5_blend'), ('q8_blend', 'e5_blend'), ('q8x_blend', 'e5_blend'),
          ('q8x_blend', 'q8_blend'), ('e5x_blend', 'e5s_blend'), ('q8x_blend', 'e5x_blend'),
@@ -58,6 +62,10 @@ PAIRS = (('e5x_blend', 'e5_blend'), ('q8_blend', 'e5_blend'), ('q8x_blend', 'e5_
          ('blftL_blend', 'e5_blend'), ('blftB_blend', 'e5_blend'), ('cooc_blend', 'e5_blend'),
          ('blftL_blend', 'bll_blend'), ('blftB_blend', 'blb_blend'),
          ('blftL_blend', 'cooc_blend'), ('blftB_blend', 'cooc_blend'),
+         ('e5ft_blend', 'e5_blend'), ('q8ft_blend', 'e5_blend'), ('q8ft_blend', 'q8_blend'),
+         ('e5ft_blend', 'cooc_blend'), ('q8ft_blend', 'cooc_blend'), ('q8ft_blend', 'blftL_blend'),
+         ('q8ft_blend', 'e5ft_blend'), ('e5ft_blend', 'blftL_blend'),
+         ('e5ft_blend', 'pop_fill'), ('q8ft_blend', 'pop_fill'),
          ('e5_blend', 'pop_fill'), ('llm_blend', 'pop_fill'), ('q8_blend', 'pop_fill'),
          ('e5x_blend', 'pop_fill'), ('e5s_blend', 'pop_fill'), ('q8x_blend', 'pop_fill'),
          ('blb_blend', 'pop_fill'), ('bll_blend', 'pop_fill'), ('bllx_blend', 'pop_fill'),

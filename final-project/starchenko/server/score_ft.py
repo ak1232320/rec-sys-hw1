@@ -1,20 +1,21 @@
 """Score a pair file with the trained LoRA adapter (same prompt and two-way softmax as train_ft.py).
 
 Usage: python score_ft.py SRC DST [TAG]   e.g. in/ft_tune.jsonl.gz out/ft/scores_tune.jsonl ft
-TAG (default ft) picks the adapter out/TAG/adapter and the max length / truncation side of that run.
+TAG (default ft) is the data tag: max length / truncation side of that run, and the adapter
+out/TAG/adapter unless RUN is set. Environment as train_ft.py: MODEL_KEY (default qwen3-4b), RUN.
 Output lines: {key, isin, p_yes}
 """
-import gzip, json, sys, time
+import gzip, json, os, sys, time
 
 import torch
 from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 W = '/home/mstarchenko/llm_fill'
-MODEL = f'{W}/models/qwen3-4b'
+MODEL = f'{W}/models/' + os.environ.get('MODEL_KEY', 'qwen3-4b')
 src, dst = sys.argv[1], sys.argv[2]
 TAG = sys.argv[3] if len(sys.argv) > 3 else 'ft'
-ADAPTER = f'{W}/out/{TAG}/adapter'
+ADAPTER = f'{W}/out/' + os.environ.get('RUN', TAG) + '/adapter'
 BATCH, MAX_LEN = 64, {'ft': 384}.get(TAG, 640)
 tok = AutoTokenizer.from_pretrained(MODEL)
 tok.padding_side = 'left'

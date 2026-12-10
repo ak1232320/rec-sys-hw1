@@ -10,6 +10,8 @@ Inputs:
   GBM_JSON   outputs/gbm/gbm_prefix_metrics.json from server/train_gbm.py (lr_models fitted on tune)
   FILL_ROWS  per-window test values from eval_llm_fill.py ROWS_OUT
   OUT_JSON
+  TABLE8 GBM_JSON8  optional: the same pair built from the Qwen3-8B LoRA ranker (TAG ft8); adds the
+             prefix arm lr_tune_llm8 (same windows, P, fill and truth, only the LLM features differ)
 Every prefix arm is first checked against train_gbm.py's macro, and latest_buy + pop fill against the
 fill script's pop_fill window by window.
 """
@@ -24,7 +26,7 @@ import numpy as np
 
 K = 10
 PREFIX = ('recency', 'lr', 'lr_tune', 'lr_tune_llm')
-FILL = ('pop_fill', 'e5_blend', 'blftL_blend', 'blftB_blend', 'cooc_blend')
+FILL = ('pop_fill', 'e5_blend', 'blftL_blend', 'blftB_blend', 'cooc_blend', 'e5ft_blend', 'q8ft_blend')
 METHODS = {                                   # name: (prefix arm, fill arm)
     'team_lr_e5': ('lr', 'e5_blend'),
     'lr_blftL': ('lr', 'blftL_blend'),
@@ -35,12 +37,28 @@ METHODS = {                                   # name: (prefix arm, fill arm)
     'lr_tune_e5': ('lr_tune', 'e5_blend'),
     'lr_tune_cooc': ('lr_tune', 'cooc_blend'),
     'lr_tune_blftL': ('lr_tune', 'blftL_blend'),
+    'lr_tune_llm_e5ft': ('lr_tune_llm', 'e5ft_blend'),
+    'lr_tune_llm_q8ft': ('lr_tune_llm', 'q8ft_blend'),
+    'lr_tune_e5ft': ('lr_tune', 'e5ft_blend'),
+    'lr_tune_q8ft': ('lr_tune', 'q8ft_blend'),
 }
+METHODS8 = {f'lr_tune_llm8_{f}': ('lr_tune_llm8', f'{f}_blend') for f in ('e5', 'blftL', 'cooc', 'e5ft', 'q8ft')}
 PAIRS = [('lr_tune_llm_blftL', 'team_lr_e5'), ('lr_tune_llm_e5', 'team_lr_e5'), ('lr_blftL', 'team_lr_e5'),
          ('lr_tune_llm_blftL', 'lr_tune_cooc'), ('lr_tune_llm_blftL', 'lr_tune_e5'),
          ('lr_tune_llm_blftL', 'lr_tune_llm_e5'), ('lr_tune_llm_blftL', 'lr_tune_blftL'),
          ('lr_tune_llm_cooc', 'lr_tune_cooc'), ('lr_tune_cooc', 'team_lr_e5'),
-         ('lr_tune_llm_blftB', 'team_lr_e5')]
+         ('lr_tune_llm_blftB', 'team_lr_e5'),
+         ('lr_tune_llm_e5ft', 'team_lr_e5'), ('lr_tune_llm_q8ft', 'team_lr_e5'),
+         ('lr_tune_llm_q8ft', 'lr_tune_llm_blftL'), ('lr_tune_llm_e5ft', 'lr_tune_llm_blftL'),
+         ('lr_tune_llm_q8ft', 'lr_tune_llm_e5ft'), ('lr_tune_llm_q8ft', 'lr_tune_q8ft'),
+         ('lr_tune_llm_q8ft', 'lr_tune_cooc'), ('lr_tune_llm_e5ft', 'lr_tune_e5ft')]
+PAIRS8 = [('prefix:lr_tune_llm8', 'prefix:lr_tune_llm'), ('prefix:lr_tune_llm8', 'prefix:lr_tune'),
+          ('prefix:lr_tune_llm8', 'prefix:lr'), ('prefix:lr_tune_llm', 'prefix:lr_tune'),
+          ('lr_tune_llm8_blftL', 'team_lr_e5'), ('lr_tune_llm8_blftL', 'lr_tune_llm_blftL'),
+          ('lr_tune_llm8_blftL', 'lr_tune_cooc'), ('lr_tune_llm8_cooc', 'lr_tune_cooc'),
+          ('lr_tune_llm8_q8ft', 'team_lr_e5'), ('lr_tune_llm8_q8ft', 'lr_tune_cooc'),
+          ('lr_tune_llm8_e5ft', 'team_lr_e5'), ('lr_tune_llm8_e5ft', 'lr_tune_e5ft'),
+          ('lr_tune_llm8_e5ft', 'lr_tune_cooc'), ('lr_tune_llm8_e5ft', 'lr_tune_llm8_blftL')]
 
 
 def uhash(uid):                                # as hw-module-2-3/src/run_main.py
@@ -84,6 +102,20 @@ def paired(rows, a, b, reps=2000, seed=0):
 def main():
     table, gbm_json, fill_rows, out = map(Path, sys.argv[1:5])
     gbm = json.loads(gbm_json.read_text(encoding='utf-8'))
+    big = len(sys.argv) > 6
+    methods, pairs, prefix = dict(METHODS), list(PAIRS), PREFIX
+    if big:
+        gbm8 = json.loads(Path(sys.argv[6]).read_text(encoding='utf-8'))
+        assert gbm8['test_cutoffs'] == gbm['test_cutoffs']
+        model8 = gbm8['lr_models']['lr_tune_llm']
+        table8 = {}
+        for line in gzip.open(sys.argv[5], 'rt', encoding='utf-8'):
+            r = json.loads(line)
+            if r['cutoff'] in gbm['test_cutoffs']:
+                table8[(r['cutoff'], r['user_id'])] = r
+        methods.update(METHODS8)
+        pairs += PAIRS8
+        prefix = PREFIX + ('lr_tune_llm8',)
     meta = json.loads(Path(str(table).replace('.jsonl.gz', '_meta.json')).read_text(encoding='utf-8'))
     test_cutoffs = gbm['test_cutoffs']
     models = gbm['lr_models']
@@ -99,17 +131,27 @@ def main():
         rel, fill = set(r['rel']), r['fill']
         orders = {'recency': r['P'], 'lr': r['lr_prefix'] if r['items'] else r['P'],
                   'lr_tune': lr_order(models['lr_tune'], r), 'lr_tune_llm': lr_order(models['lr_tune_llm'], r)}
+        if big:
+            r8 = table8.pop((r['cutoff'], r['user_id']))
+            for k in ('P', 'lr_prefix', 'fill', 'rel'):
+                if r8[k] != r[k]:
+                    raise SystemExit(f"{r['cutoff']} {r['user_id']}: {k} differs between the two tables")
+            if [it['lr'] for it in r8['items']] != [it['lr'] for it in r['items']]:
+                raise SystemExit(f"{r['cutoff']} {r['user_id']}: LR features differ between the two tables")
+            orders['lr_tune_llm8'] = lr_order(model8, r8)
         nd = {a: ndcg10((o + fill)[:K], rel) for a, o in orders.items()}
         f = fills.pop((r['cutoff'], uhash(r['user_id'])))
         if abs(f['pop_fill'] - nd['recency']) > 1e-12:
             raise SystemExit(f"{r['cutoff']} {r['user_id']}: latest_buy + pop fill differs between the scripts")
         row = {'cutoff': r['cutoff'], 'u': f['u']}
-        for m, (p, fa) in METHODS.items():
+        for m, (p, fa) in methods.items():
             row[m] = nd[p] + f[fa] - f['pop_fill']
-        row.update({f'prefix:{a}': nd[a] for a in PREFIX})
+        row.update({f'prefix:{a}': nd[a] for a in prefix})
         rows.append(row)
     if fills:
         raise SystemExit(f'{len(fills)} fill windows without a table record')
+    if big and table8:
+        raise SystemExit(f'{len(table8)} windows of the second table without a match')
 
     def macro(key):
         vals = []
@@ -124,11 +166,14 @@ def main():
     for a in PREFIX:                           # reproduce server/train_gbm.py before combining
         if abs(macro(f'prefix:{a}') - gbm['macro_all_warm_pop_fill'][a]) > 1e-9:
             raise SystemExit(f'prefix arm {a} does not reproduce train_gbm.py')
+    if big and abs(macro('prefix:lr_tune_llm8') - gbm8['macro_all_warm_pop_fill']['lr_tune_llm']) > 1e-9:
+        raise SystemExit('prefix arm lr_tune_llm8 does not reproduce train_gbm.py ft8')
     lb = macro('prefix:recency')
     res = {'test_cutoffs': test_cutoffs, 'labelled_windows': len(rows), 'latest_buy': lb,
            'methods': {m: {'prefix': p, 'fill': fa, 'macro_all_warm': macro(m),
-                           'vs_latest_buy_pct': (macro(m) / lb - 1) * 100} for m, (p, fa) in METHODS.items()},
-           'paired_labelled': {f'{a}-{b}': paired(rows, a, b) for a, b in PAIRS}}
+                           'vs_latest_buy_pct': (macro(m) / lb - 1) * 100} for m, (p, fa) in methods.items()},
+           'prefix_macro_all_warm_pop_fill': {a: macro(f'prefix:{a}') for a in prefix},
+           'paired_labelled': {f'{a}-{b}': paired(rows, a, b) for a, b in pairs}}
     out.write_text(json.dumps(res, indent=1) + '\n', encoding='utf-8')
     for m, v in res['methods'].items():
         print(f"  {m:<20} {v['macro_all_warm']:.5f} ({v['vs_latest_buy_pct']:+.2f}%)")

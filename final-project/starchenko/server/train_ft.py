@@ -4,8 +4,12 @@ Usage: python train_ft.py [TAG [TEST_SPLIT]]   (defaults: ft test)
   TAG=ft   the first run: in/ft_train.jsonl.gz, in/ft_test.jsonl.gz -> out/ft/
   TAG=ctx  the same facts plus the customer's other recent buys by name:
            in/ctx_train.jsonl.gz, in/ctx_testl.jsonl.gz (TEST_SPLIT=testl) -> out/ctx/
-Output: out/TAG/adapter/ (LoRA weights), out/TAG/scores_test.jsonl (key, isin, p_yes),
-        out/TAG/train_log.json (losses, settings, timings, versions)
+Output: out/RUN/adapter/ (LoRA weights), out/RUN/scores_test.jsonl (key, isin, p_yes),
+        out/RUN/train_log.json (losses, settings, timings, versions)
+Environment: MODEL_KEY (default qwen3-4b) picks models/MODEL_KEY; RUN (default TAG) names the output
+folder, e.g. MODEL_KEY=qwen3-8b RUN=ft8 python train_ft.py ft testl (same data and settings, larger model).
+MICRO (default = batch 16) splits every batch into micro-batches whose gradients are summed before the
+optimizer step (same loss and update up to rounding; for models whose activations do not fit, e.g. 14B).
 The model reads the chat-formatted text (thinking off); the score is the softmax over the two
 answer tokens "Yes" / "No" at the generation position. Training minimises the cross-entropy of
 that two-way choice against the label. One epoch, seed 0, length-bucketed batches.
@@ -20,12 +24,15 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 TAG = sys.argv[1] if len(sys.argv) > 1 else 'ft'
 TEST_SPLIT = sys.argv[2] if len(sys.argv) > 2 else 'test'
 W = '/home/mstarchenko/llm_fill'
-MODEL = f'{W}/models/qwen3-4b'
-OUT = f'{W}/out/{TAG}'
+MODEL_KEY = os.environ.get('MODEL_KEY', 'qwen3-4b')
+MODEL = f'{W}/models/{MODEL_KEY}'
+RUN = os.environ.get('RUN', TAG)
+OUT = f'{W}/out/{RUN}'
 CFG = {'lora_r': 16, 'lora_alpha': 32, 'lora_dropout': 0.05,
        'target_modules': ['q_proj', 'k_proj', 'v_proj', 'o_proj', 'gate_proj', 'up_proj', 'down_proj'],
        'lr': 1e-4, 'epochs': 1, 'batch': 16, 'score_batch': 64, 'warmup_steps': 50, 'seed': 0,
        'max_len': {'ft': 384}.get(TAG, 640), 'dtype': 'bfloat16'}
+CFG['micro_batch'] = int(os.environ.get('MICRO', CFG['batch']))
 os.makedirs(OUT, exist_ok=True)
 random.seed(0)
 torch.manual_seed(0)
@@ -97,13 +104,17 @@ t1 = time.time()
 model.train()
 for epoch in range(CFG['epochs']):
     for g in groups:
-        ids, mask = encode(g)
-        y = torch.tensor([0 if r['label'] else 1 for r in g], device=dev)   # class 0 = "Yes"
-        loss = torch.nn.functional.cross_entropy(two_way_logits(model, ids, mask), y)
-        loss.backward()
+        loss = 0.0
+        for k in range(0, len(g), CFG['micro_batch']):   # one chunk = the whole batch unless MICRO is set
+            part = g[k:k + CFG['micro_batch']]
+            ids, mask = encode(part)
+            y = torch.tensor([0 if r['label'] else 1 for r in part], device=dev)   # class 0 = "Yes"
+            l = torch.nn.functional.cross_entropy(two_way_logits(model, ids, mask), y, reduction='sum') / len(g)
+            l.backward()
+            loss += float(l)
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step(); sched.step(); opt.zero_grad(set_to_none=True)
-        losses.append(float(loss))
+        losses.append(loss)
         step += 1
         if step % 50 == 0:
             print(f'{time.strftime("%H:%M:%S")} step {step}/{total} loss {sum(losses[-50:]) / 50:.4f}', flush=True)
@@ -122,8 +133,8 @@ with torch.inference_mode(), open(f'{OUT}/scores_test.jsonl', 'w', encoding='utf
             print(f'{time.strftime("%H:%M:%S")} scored {k * CFG["score_batch"]}/{len(test)}', flush=True)
 score_s = time.time() - t2
 manifest = json.load(open(f'{W}/models/download_manifest.json'))
-log = {'tag': TAG, 'test_split': TEST_SPLIT, 'tokens': tok_stats,
-       'model': manifest['qwen3-4b'], 'config': CFG, 'train_pairs': len(train),
+log = {'tag': TAG, 'run': RUN, 'test_split': TEST_SPLIT, 'tokens': tok_stats,
+       'model': manifest[MODEL_KEY], 'model_key': MODEL_KEY, 'config': CFG, 'train_pairs': len(train),
        'train_positive_rate': sum(r['label'] for r in train) / len(train), 'test_pairs': len(test),
        'steps': step, 'loss_first_100': sum(losses[:100]) / max(1, len(losses[:100])),
        'loss_last_100': sum(losses[-100:]) / max(1, len(losses[-100:])),
