@@ -1,0 +1,59 @@
+{
+ "listings": {
+  "isin": {
+   "generation_seconds": 3564.9768562316895,
+   "prompt_tokens": 68546212,
+   "output_tokens": 1553167,
+   "calls": 61065
+  },
+  "perm1": {
+   "generation_seconds": 3351.8718633651733,
+   "prompt_tokens": 68546212,
+   "output_tokens": 1543654,
+   "calls": 61065
+  },
+  "perm2": {
+   "generation_seconds": 3350.957623720169,
+   "prompt_tokens": 68546212,
+   "output_tokens": 1543155,
+   "calls": 61065
+  },
+  "perm3": {
+   "generation_seconds": 3346.1968989372253,
+   "prompt_tokens": 68546212,
+   "output_tokens": 1544224,
+   "calls": 61065
+  }
+ },
+ "model": "Qwen/Qwen3-1.7B",
+ "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+ "resolved_sha": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+ "settings": {
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "max_tokens": 512,
+  "seed": 0,
+  "max_model_len": 8192,
+  "dtype": "bfloat16",
+  "gpu_memory_utilization": 0.6,
+  "enable_thinking": false,
+  "chat_template": "model default (tokenizer_config.json)"
+ },
+ "versions": {
+  "vllm": "0.19.1",
+  "torch": "2.10.0+cu128",
+  "transformers": "5.20.2",
+  "python": "3.10.12"
+ },
+ "hardware": {
+  "nvidia_smi": "NVIDIA A100-SXM4-80GB, 580.178.04",
+  "device": "NVIDIA A100-SXM4-80GB MIG 3g.40gb",
+  "note": "A100-SXM4-80GB in MIG mode, one 3g.40gb slice, 60% of its memory"
+ },
+ "payloads": 61065,
+ "chunk_size": 2000,
+ "model_load_seconds_last_start": 38.5,
+ "script_seconds_per_start": [
+  13706.6
+ ]
+}

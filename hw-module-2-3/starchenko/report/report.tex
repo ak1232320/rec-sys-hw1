@@ -1,0 +1,204 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\title{Does a Small LLM Rerank by Purchase Facts or by Listing Order?\\A Development-Scale Test on FAR-Trans}
+
+\author{\IEEEauthorblockN{Mark Starchenko}
+\IEEEauthorblockA{Team ``name'' (A.~Kosychev, K.~Patrushev, M.~Starchenko)\\
+HSE University, Graduate School of Business, mastarchenko@edu.hse.ru\\
+Session 3 report, LLM4Rec, 2 December 2026 (development results, not benchmark scores)\\
+Repository: \url{https://github.com/ak1232320/rec-sys-hw1}, branch \texttt{starchenko/session3-order-bias},\\
+folder \texttt{hw-module-2-3/starchenko}, experiment commit \texttt{dce0640}}}
+
+\maketitle
+
+\begin{abstract}
+I test whether Qwen3-1.7B, prompted zero-shot with dated Buy and Sell events, reorders a FAR-Trans customer's own past assets by reading these facts or by copying the order in which the prompt lists them. On nine development cutoffs (102{,}321 customer-windows) it scores 0.0579 nDCG@10, below \texttt{latest\_buy} (0.0671) and a logistic regression with the same facts (0.0678), although it led both on the 100-user teaching sample. When only the listing order is shuffled, 80\% of valid answers still copy the listing, the orders for one customer under different listings are almost unrelated (mean Kendall $\tau$ 0.05), and the teaching-sample score moves between 0.0274 and 0.0361. About 4\% of answers were invalid and fell back to recency, which supplies two thirds of the model's gain over copying, so the evidence supports the logistic-regression prefix without an LLM.
+\end{abstract}
+
+\begin{IEEEkeywords}
+financial asset recommendation, repeat consumption, LLM reranking, position bias, ablation
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\textbf{Question.} Each evaluated FAR-Trans customer~\cite{farTrans,farTransData} gets a Top-10 list of assets, scored by binary nDCG@10 against the assets bought in the next 30 days~\cite{starter}. The provided \texttt{latest\_buy} list has a \emph{prefix} of the customer's own past assets, most recently bought first, and a \emph{fill} of never-bought assets in popularity order. My teammate A.~Kosychev works on the fill (Encoder track) and I work on the prefix (Ranker track). The question, unchanged since Session~1, is:
+\begin{quote}
+Does \textbf{zero-shot reranking of a customer's own previously bought assets by an open-weight LLM}, given dated Buy and Sell events and as-of asset metadata, improve \textbf{nDCG@10 on purchases in the next 30 days} over \textbf{a logistic-regression ranker that receives the same information}, for \textbf{warm FAR-Trans customers}?
+\end{quote}
+
+\textbf{What Session~2 left open.} On the 100-user sample (11 customers with purchases) Qwen3-1.7B scored above \texttt{latest\_buy} but below the logistic regression, and 46 of its 57 valid answers repeated the order in which the prompt listed the assets (by ISIN). A model-free control that keeps this listing order did as well as the LLM. Two things were unknown: whether the result holds on many more customers, and whether the model reads the purchase facts at all. This homework runs the main comparison on a development protocol with 102{,}321 customer-windows and the ablation fixed in Session~2: only the listing order changes.
+
+\textbf{Role of the LLM and place in the pipeline.} The LLM is used only as a \textbf{Ranker}. Past events before the cutoff $\rightarrow$ prefix $P$ (own eligible past assets) $\rightarrow$ reorder $P$ (recency, logistic regression, listing order or LLM) $\rightarrow$ append the same popularity fill $\rightarrow$ Top-10 $\rightarrow$ the starter's nDCG@10. The LLM may not add or drop assets, so it changes nDCG@10 only when a purchased asset is among at least two past assets: it moves repeat purchases up or down, and for customers with more than ten past assets it decides which ten enter the list.
+
+\section{Related Work}
+
+LLMRank~\cite{llmrank} ranks candidates zero-shot from the user's interaction sequence and reports that LLMs perceive the order of the history poorly and favour candidates listed first; it reduces this bias by bootstrapping over shuffled candidate orders. RankGPT~\cite{rankgpt} reranks a retrieved list with an LLM, so its output starts from an initial order. Tang et al.~\cite{psc} show that listwise LLM rankers depend on the order in which candidates are presented, and shuffle the list several times and aggregate the outputs; my ablation uses the shuffling step as a test, without aggregation. Zheng et al.~\cite{mcq} trace a related selection bias in multiple-choice answers to a prior on option ids and positions. For repeat purchases, RepeatNet~\cite{repeatnet} and the next-basket reality check~\cite{nbrcheck} show that ordering items the user already consumed carries much of the accuracy, which is why \texttt{latest\_buy} is a strong baseline. The course adaptation of LLMRank~\cite{baselines} reorders 50 CBF candidates and equals its candidate-order control; my arm reorders only the customer's own past assets and is compared with a learned ranker and with listing-order controls.
+
+\section{Method}
+
+\subsection{Arms and the ablation}
+All arms produce \emph{prefix order + the same popularity fill}, cut to ten. \emph{Recency} is \texttt{latest\_buy}. \emph{LR} is the Session~1 logistic regression on as-of features (days since the last and first Buy, Buy count, mean gap, a Sell after the last Buy, recency rank, asset popularity and category, the customer's number of past assets and days since any Buy), trained once on six windows with cutoffs 2019-03-01 to 2020-06-01 (22{,}199 pairs); their labels end before the first development cutoff. \emph{LLM} is Qwen3-1.7B answering the Session~2 prompt, which lists the assets by ISIN with ids \texttt{A1}, \texttt{A2}, \dots{} in listing order. The matched control of a Ranker is its initial candidate order~\cite{baselines}; here it is the \emph{listing-order control}: the same assets in the order the prompt shows them, with no model.
+
+\textbf{Ablation (fixed in the Session~2 report).} One component changes: the listing order. Each prompt is also built with three seeded random permutations of the same assets (\texttt{perm1}, \texttt{perm2}, \texttt{perm3}; the seed comes from the variant name, cutoff and customer), with ids reassigned so that \texttt{A1} is again the first listed asset. Instruction, facts, model, decoding, users, fill and output policy are fixed. A model that reads the facts should return the same assets in the same order under every listing; a model that copies the listing should follow each permutation. Each permutation has its own listing-order control.
+
+\subsection{Model, inference and output policy}
+\texttt{Qwen/Qwen3-1.7B} at the course's pinned revision \texttt{70d244cc} (full hash in \texttt{results/llm\_run\_meta.json}); vLLM~0.19.1, torch 2.10.0+cu128, transformers 5.20.2, Python 3.10.12; bfloat16, greedy decoding, at most 512 new tokens, an 8192-token context, the chat template with thinking off and seed~0, as in Session~2. Hardware: one MIG 3g.40gb slice of an NVIDIA A100-SXM4-80GB with 60\% of its memory reserved (30\% in Session~2). The prompt lists at most the 30 most recent assets; customers with one past asset get the same list in every arm and are not sent to the model. The first JSON array in the answer must be a permutation of the listed ids. Anything else (no array, bad JSON, unknown, duplicate or missing ids, truncated output) is invalid: the customer keeps the recency prefix and is counted as a failure. No repair is attempted.
+
+\subsection{Evaluation and fairness}
+\textbf{Teaching setup.} The HW2 sample (first 100 warm customers at 2021-06-01, 30 days, repeats allowed) is scored by the unchanged course starter (commit \texttt{86df0e8}) through the unchanged Session~2 plugin, with all 767 eligible assets as candidates, because the default 50 CBF candidates do not hold the \texttt{latest\_buy} lists. These runs share the Session~2 protocol hash \texttt{7367f1e2\ldots}, which differs from the default run (\texttt{50efd4ae\ldots}) only in \texttt{candidate\_count}.
+
+\textbf{Development protocol.} Eleven labelled customers cannot separate the arms, so decisions use the protocol fixed in the Session~2 report before any HW3 result: nine quarterly cutoffs from 2020-09-01 to 2022-09-01 and, at each of them, \emph{all} warm as-of customers of the starter (its \texttt{select\_users} with no limit; 7{,}125 to 14{,}926 per cutoff), a 30-day window and repeats allowed. Customers are never selected by future purchases. Users, eligible assets, labels, the fill and nDCG@10 come from the starter's functions; windows without a future purchase count as zero. The primary metric is the mean over all 102{,}321 customer-windows; the mean over the 12{,}163 windows with purchases is reported next to it. Differences are paired on labelled windows (unlabelled ones are zero in every arm) with a 95\% bootstrap interval that resamples customers, so a customer seen at several cutoffs is one unit. Per-cutoff protocol hashes are in \texttt{results/build\_summary.json}.
+
+\textbf{Checks and leakage.} The input builder never reads labels. At every cutoff the recency arm equals the starter's \texttt{latest\_buy} for every warm customer. On the HW2 sample, prefixes, fills and LR orders equal Session~2 for 100 of 100 customers, and the 60 rebuilt ISIN prompts are byte-identical to the Session~2 prompts. On the six cutoffs Kosychev reports on, my recency and LR means equal his values to all printed digits (0.053650 and 0.054362). As a leakage test I deleted every CSV row dated on or after 2021-06-01 and rebuilt the inputs: for the four cutoffs up to that date all 33{,}612 windows and 19{,}549 prompt payloads were identical.
+
+\section{Experiments}\label{sec:exp}
+
+\begin{table}[t]
+\caption{HW2 teaching setup: 100 users, cutoff 2021-06-01, 30 days, 11 users with purchases. Every row is a run of the unchanged starter (course rows: the unchanged course code)}
+\label{tab:demo}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|r|r|r|}
+\hline
+\textbf{Method} & \textbf{nDCG@10} & \textbf{nDCG@10} & \textbf{Failed}\\
+ & \textbf{all 100} & \textbf{11 with purch.} & \textbf{cases}\\
+\hline
+Popularity & 0.0286 & 0.2599 & 0\\
+CBF & 0.0201 & 0.1827 & 0\\
+Latest buy & 0.0277 & 0.2520 & 0\\
+Latest buy or sell & 0.0271 & 0.2464 & 0\\
+\hline
+Course LLMRank, re-run & 0.0201 & 0.1827 & 23 of 100\\
+\quad its candidate-order control & 0.0201 & 0.1827 & 0\\
+\hline
+LR (same facts) & 0.0343 & 0.3116 & 0\\
+Listing-order control (ISIN) & 0.0341 & 0.3103 & 0\\
+\textbf{LLM, ISIN listing (mine)} & \textbf{0.0347} & \textbf{0.3156} & 4 of 60\\
+\quad ablation: LLM, perm1 listing & 0.0274 & 0.2494 & 3 of 60\\
+\quad ablation: LLM, perm2 listing & 0.0361 & 0.3285 & 4 of 60\\
+\quad ablation: LLM, perm3 listing & 0.0294 & 0.2672 & 1 of 60\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Teaching setup}
+Table~\ref{tab:demo} reproduces the four starter baselines of HW2 exactly. The course LLMRank, re-run with its own code and pinned transformers 4.57.6 on the same model snapshot, gives the published 0.0201 / 0.1827; 23 of its 100 answers were invalid (18 named an ISIN outside the candidates, 4 repeated one, 1 had not ten ids) and fell back to the CBF order, against 22 in the published run. On this sample my LLM arm with the ISIN listing is the best row (0.0347), ahead of LR and of its listing-order control; with the three permuted listings it scores 0.0274 to 0.0361. Of its 60 ISIN answers, 53 are byte-identical to Session~2; the other 7 changed because vLLM now batches each prompt with different neighbours, which also changed the HW2 value from 0.0316 to 0.0347.
+
+\begin{table*}[t]
+\caption{Development protocol: nine cutoffs 2020-09-01 \ldots{} 2022-09-01, all warm customers, 102{,}321 customer-windows, 12{,}163 with purchases (4{,}528 customers). Differences are paired on labelled windows; 95\% bootstrap over customers}
+\label{tab:dev}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|r|r|r|r|r|}
+\hline
+\textbf{Method} & \textbf{nDCG@10,} & \textbf{nDCG@10,} & \textbf{Difference to latest buy} & \textbf{Difference to its listing-} & \textbf{Invalid answers}\\
+ & \textbf{all windows} & \textbf{with purchases} & \textbf{[95\% CI]} & \textbf{order control [95\% CI]} & \textbf{(recency fallback)}\\
+\hline
+Popularity & 0.0379 & 0.3185 & & & \\
+CBF & 0.0380 & 0.3195 & & & \\
+Latest buy (= recency arm) & 0.0671 & 0.5648 & 0 & & \\
+Latest buy or sell & 0.0661 & 0.5560 & & & \\
+\hline
+LR (same facts) & \textbf{0.0678} & \textbf{0.5705} & +0.0057 [+0.0032, +0.0082] & & \\
+Listing-order control, ISIN & 0.0530 & 0.4462 & $-$0.1186 [$-$0.1252, $-$0.1125] & & \\
+\textbf{LLM, ISIN listing (mine)} & 0.0579 & 0.4875 & $-$0.0774 [$-$0.0821, $-$0.0726] & +0.0413 [+0.0377, +0.0450] & 2{,}646 of 61{,}065\\
+\hline
+Listing-order control, perm1 & 0.0533 & 0.4481 & $-$0.1167 [$-$0.1229, $-$0.1105] & & \\
+Listing-order control, perm2 & 0.0533 & 0.4486 & $-$0.1162 [$-$0.1222, $-$0.1102] & & \\
+Listing-order control, perm3 & 0.0531 & 0.4470 & $-$0.1178 [$-$0.1239, $-$0.1118] & & \\
+LLM, perm1 listing (ablation) & 0.0588 & 0.4943 & $-$0.0705 [$-$0.0751, $-$0.0660] & +0.0462 [+0.0427, +0.0500] & 2{,}736 of 61{,}065\\
+LLM, perm2 listing (ablation) & 0.0586 & 0.4933 & $-$0.0715 [$-$0.0760, $-$0.0670] & +0.0447 [+0.0409, +0.0485] & 2{,}741 of 61{,}065\\
+LLM, perm3 listing (ablation) & 0.0584 & 0.4915 & $-$0.0733 [$-$0.0779, $-$0.0689] & +0.0444 [+0.0410, +0.0484] & 2{,}769 of 61{,}065\\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\caption{Ablation: what the LLM does with each listing (all 61{,}065 calls per listing; $\tau$ is Kendall's rank correlation over the listed assets, mean over valid answers)}
+\label{tab:abl}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{|l|r|r|r|r|r|r|}
+\hline
+\textbf{Listing} & \textbf{Valid} & \textbf{Copies} & \textbf{First} & \textbf{$\tau$ list.} & \textbf{$\tau$ ans.} & \textbf{Gain over control:}\\
+ & & \textbf{listing} & \textbf{listed} & \textbf{vs rec.} & \textbf{vs rec.} & \textbf{valid / fallback}\\
+\hline
+ISIN & 95.7\% & 81.5\% & 94.1\% & 0.158 & 0.234 & +0.0145 / +0.0267\\
+perm1 & 95.5\% & 80.0\% & 93.5\% & $-$0.003 & 0.093 & +0.0163 / +0.0300\\
+perm2 & 95.5\% & 80.3\% & 93.6\% & 0.006 & 0.100 & +0.0160 / +0.0287\\
+perm3 & 95.5\% & 80.1\% & 93.5\% & $-$0.001 & 0.095 & +0.0158 / +0.0286\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Main comparison on the development protocol}
+Table~\ref{tab:dev} reverses the teaching sample. On 12{,}163 labelled windows the LLM is below \texttt{latest\_buy} ($-$0.0774) and below LR ($-$0.0830, interval [$-$0.0880, $-$0.0783]); it is below \texttt{latest\_buy} at every one of the nine cutoffs. LR is the only arm above \texttt{latest\_buy}, by +0.0057. The LLM is above its own listing-order control by +0.0413, because some of its answers move part of the way from the ISIN order towards recency. Its answers have a mean Kendall $\tau$ of 0.87 with the listing order and 0.23 with the recency order; 47{,}595 of the 58{,}419 valid answers (81\%) repeat the listing exactly, and 94\% put the first listed asset first.
+
+\textbf{Runtime.} Preparation on a laptop CPU: building the inputs for the nine cutoffs took 119~s, including 11.6~s to fit the LR with its data loading. Generation on the A100 slice: model load 38.5~s, then 3{,}565~s for the ISIN listing and 3{,}346 to 3{,}352~s for each permutation, for 61{,}065 prompts per listing (68.5 million prompt tokens, mean 1{,}123 per prompt, about 25 output tokens per answer). Evaluating all arms took 457~s on the CPU, and each starter run on the teaching sample about 10~s. The course LLMRank took 598~s for its 95 new calls (five prompts repeated earlier ones and came from its cache); it generates one prompt at a time with transformers and ran on the same slice next to my vLLM job, so this time is not comparable.
+
+\subsection{Ablation: only the listing order changes}
+The ablation tests whether the LLM's order comes from the purchase facts or from the order in which the prompt lists the assets. Table~\ref{tab:abl} shows the same behaviour under every listing. About 80\% of valid answers repeat the listing exactly and 93 to 94\% put the first listed asset first, although under a random permutation the first listed asset is the most recently bought one only by chance. For the same customer and the same facts, the orders returned under different listings are almost unrelated: over the 55{,}239 customers with four valid answers, the mean Kendall $\tau$ between two of their orders is 0.048, the order is the same under all four listings for 5.4\% (mostly two-asset lists whose three permutations happen to keep the ISIN order) and the top asset is the same for 7.3\%. The scores agree (Table~\ref{tab:dev}): every permutation arm is 0.070 to 0.073 below \texttt{latest\_buy}. On the teaching sample the permutations move the LLM between 0.0274 and 0.0361 and its listing-order controls between 0.0272 and 0.0387 (Table~\ref{tab:demo}), so the Session~2 gain of the ISIN arm was a property of the ISIN order, mostly of customer \texttt{5087D23F}, whose purchased asset has the smallest ISIN.
+
+The answers still use the dates a little, since they are closer to the recency order than the listing the model received: $\tau$ with recency rises from 0.158 for the ISIN listing to 0.234 for the answers, and from about 0 to 0.09 or 0.10 under the permutations. In the scores this pull is small. Of the +0.0413 that the ISIN arm gains over its listing control, +0.0145 comes from the 9{,}336 labelled windows with a valid answer, and +0.0267 from the 1{,}481 labelled windows where the answer was invalid and the recency fallback replaced it; the permutations split in the same way (last column of Table~\ref{tab:abl}). Invalid answers are frequent among labelled customers (13.7\% of their calls against 4.3\% overall), because customers who buy again tend to hold long lists.
+
+\subsection{Failure analysis}
+\textbf{Where it changes nothing.} 1{,}346 labelled windows belong to customers with one past asset and are identical in every arm; in 2{,}126 more no purchased asset is among the past assets, so the order can matter in only 8{,}691. The LLM list equals \texttt{latest\_buy} in 4{,}158 labelled windows, and nDCG@10 differs in 5{,}374: better in 1{,}425, worse in 3{,}949.
+
+\textbf{Where it loses.} For two listed assets the model repeats the listing in 99\% of answers, whatever the dates. The largest loss is for customers with more than ten past assets (3{,}688 labelled windows), where the order decides which ten enter the list: 0.386 against 0.495 for recency and 0.508 for LR. A typical case (customer \texttt{94FFE119} at 2020-09-01): four past stocks, the one bought last (2020-03-26) is bought again in the window; the ISIN listing shows it as \texttt{A2}, the model answers \texttt{["A1","A2","A3","A4"]}, so it sits second ($1/\log_2 3 = 0.6309$) instead of first (1.0).
+
+\textbf{Invalid outputs.} 2{,}646 of 61{,}065 answers (4.3\%) were invalid: 2{,}161 dropped ids, 178 repeated one, and 307 wrote the ids in curly braces, a set rather than a JSON array. No answer hit the token limit. Validity falls with list length: 99.9\% for 2 to 5 assets, 98.2\% for 6 to 10 and 66.1\% for 11 to 30, so the fallback hides much of the long-list behaviour. A repair of the braces would recover 307 answers, but it would be a change of policy after seeing outputs, so it is not used. Customers with more than 30 past assets (511 labelled windows) show only their 30 most recent assets to the model.
+
+\section{Discussion}
+
+\textbf{Answer.} No. On the development protocol the zero-shot LLM orders a customer's own past assets worse than putting the most recent purchase first ($-$0.077 on labelled windows) and worse than a logistic regression that sees the same facts ($-$0.083). The ablation shows why: the model mostly copies the order in which the prompt lists the assets, and any listing that ignores the dates is far worse than recency ($-$0.12), so copying costs much more than the model's small pull towards recent purchases recovers. The 100-user sample pointed the other way because of one customer whose purchased asset sorts first by ISIN, which is the reason the decision was moved to the development protocol. For the product decision framed in Session~1, nothing supports per-customer LLM inference for the prefix: it took 56 to 59 minutes of an A100 slice per 61{,}065 calls, invalid answers grow with list length, and the logistic regression is better and fits in 12 seconds on a CPU.
+
+\textbf{Next step.} The Ranker question is answered negatively for this model and prompt. If the team keeps an LLM in the prefix, the setting the ablation points to is the LLMRank and RankGPT one~\cite{llmrank,rankgpt}: list the assets in recency or LR order, so that copying is harmless, and measure whether the model improves on that initial order, with the same strict policy and listing-order controls.
+
+\textbf{A failure during the work.} The first run of the teaching-sample arms through the starter stopped at the first customer:
+\begin{quote}\footnotesize\ttfamily
+File "prefix\_plugin.py", line 48, in prefix\_order\\
+\hspace*{1em}prefix = INPUTS[uid]['prefix']\\
+KeyError: '7F4C738BC9D4A144C518'
+\end{quote}
+Root cause: the command that writes the plugin inputs and the command that runs the starter were chained. The first one printed nothing and wrote no files, most likely because of the intermittent ``access denied'' on process creation that this Windows machine shows. The chain went on, and the Session~2 plugin treats a missing input file as empty, so the first lookup failed. Fix: the input builder was run on its own and checked (four files per listing, 100 customers), and the runner now skips a listing whose inputs are missing instead of starting the starter. Verification: all runs then completed, show the protocol hash \texttt{7367f1e2\ldots} and reproduce the values of my own evaluation code to four decimals (for example 0.0347 / 0.3156 for the LLM).
+
+\textbf{Team discussion and individual contribution.} \emph{Documented before HW3:} in the Session~2 merge Kosychev proposed an LR prefix with the popularity fill and no LLM component, pending my order test; Patrushev's Session~2 report supports it. Kosychev's Session~3~\cite{kosychev3} finds that a popularity prior makes his LLM-embedding fill safe, but that the non-LLM mE5 encoder gives the best fill. \emph{Decided for HW3:} the team agreed on the order of the work, so that each of us continues the reasoning of the previous one: Kosychev first, then me, then Patrushev. My report therefore starts from Kosychev's Session~3 results and uses his six test cutoffs for the team comparison. \emph{What my HW3 adds:} the LLM prefix should not enter the pipeline, and the LR prefix stays the only prefix change that helps (+0.0057, [+0.0032, +0.0082]). Prefix and fill occupy disjoint positions, so their effects add: on Kosychev's six test cutoffs the LR prefix with his mE5 fill gives 0.0550 against 0.0537 for \texttt{latest\_buy}, and my LLM prefix with the same fill would give 0.0460. \emph{Unresolved:} which prefix and fill go into the final submission, whether the final method must keep an LLM component, how Patrushev's ranker is evaluated on the development protocol, and the official evaluation set, which is not released yet. \emph{My contribution:} everything in \texttt{hw-module-2-3/starchenko}: the development builder and its checks, the inference for all four listings, the re-run of the course LLMRank, the evaluation, the ablation and the failure analysis. \emph{Shared:} the course starter and baselines, the nine cutoffs that Kosychev and I both use, and my Session~1 LR.
+
+\textbf{Threats to validity.} One model, one instruction and greedy decoding; vLLM output depends on batch composition (7 of 60 HW2 answers changed). Invalid answers fall back to recency, which is strong, so the LLM arm is partly a recency arm for long lists. The memory reservation changed from 30\% to 60\%. The nine cutoffs share customers; the bootstrap treats a customer as one unit but ignores dependence across cutoffs through the market. The data come from one institution and cover 2020 to 2022. No suitability, return or profit claim is made.
+
+\section{AI Usage Disclosure}
+
+\textbf{Tools.} Claude Code (Claude Opus~5.5, \texttt{claude-opus-5-5}, VS Code on Windows). It read the HW3 statement, the course code and my teammates' reports, wrote all code in \texttt{hw-module-2-3/starchenko}, ran the generation and the course ranker on the A100 over ssh, ran the starter and the evaluation, committed the code and drafted this report. \emph{My decisions:} run on the A100 rather than Kaggle (Session~2, confirmed on 2 December), keep the pre-registered protocol and ablation, keep the strict output policy without repair.
+
+\textbf{What the AI checked by code.} The recency arm equals the starter's \texttt{latest\_buy} for every warm customer at nine cutoffs; HW2 prefixes, fills, LR orders and the 60 prompts are identical to Session~2; the teaching-sample protocol hashes equal the starter's own (\texttt{7367f1e2\ldots}, \texttt{50efd4ae\ldots}); the truncation test; my recency and LR means equal Kosychev's on his six cutoffs; the starter runs equal my evaluation code; the course LLMRank reproduces the published value.
+
+\textbf{What I personally verified.} (1)~\emph{Hand-worked nDCG@10} for customer \texttt{94FFE119} at 2020-09-01. In the raw \texttt{transactions.csv} the customer has three rows dated 2018-01-02 with negative transaction ids (\texttt{GRS003003035}, \texttt{GRS015003007}, \texttt{GRS001003037}), which the starter drops (\texttt{starter.py}, lines 100 and 176). The last Buys before the cutoff are \texttt{GRS003003035} on 2020-03-26, \texttt{GRS014003032} on 2019-09-23, \texttt{100974271034} on 2019-07-05 and \texttt{GRS343313003} on 2018-05-09, and the only purchase in the window is \texttt{GRS003003035} on 2020-09-21 (the next one, on 2020-10-29, is outside it). \texttt{latest\_buy} puts this asset first, so nDCG@10 is 1.0. The raw ISIN answer is \texttt{["A1","A2","A3","A4"]}; since the raw file holds only answers, I rebuilt the listing with \texttt{prompt\_format.py} and compared it with the saved payload in \texttt{payloads.jsonl.gz}. The purchased asset is \texttt{A2}, so it lands second and nDCG@10 is $1/\log_2 3 = 0.6309$. (2)~Under \texttt{perm1} the listing starts with the 2018 asset \texttt{GRS343313003} and the answer is again \texttt{A1}..\texttt{A4}, so the 2018 asset goes first. For this customer nDCG@10 does not change, because the purchased asset is \texttt{A2} under both listings (0.6309 in both); the case shows that the model copies the listing, not that copying costs accuracy here. (3)~In the starter console files of the teaching sample the four listings give 0.0347, 0.0274, 0.0361 and 0.0294, and \texttt{latest\_buy} is 0.0277 in every run. All these runs carry the protocol hash \texttt{7367f1e24568}, as the Session~2 runs do; only the default run has \texttt{50efd4aeb415}. Only 11 of the 100 customers have purchases, so the whole spread from 0.0274 to 0.0361 rests on these 11. (4)~The first invalid example (2020-09-01, \texttt{7A49933D}, nine assets) has status \texttt{missing\_ids} and lacks \texttt{A4}; \texttt{evaluate\_dev.py} (lines 144 to 146) then keeps the \texttt{latest\_buy} prefix. (5)~My recency and LR means on the six team cutoffs (0.05365045383321415 and 0.05436160808044935) match Kosychev's \texttt{team3.json} (0.053650453833214116 and 0.05436160808044934).
+
+\textbf{Not covered by my checks.} I did not rerun the GPU generation or the course LLMRank, did not recompute the bootstrap intervals, and relied on the starter's user selection and eligibility rules and on the evaluation code for the remaining customer-windows.
+
+\textbf{Session export.} The unmodified Claude Code JSONL of this session, submitted as \texttt{starchenko\_session3\_\allowbreak session.json}.
+
+\begin{thebibliography}{12}
+\bibitem{farTrans} J.~Sanz-Cruzado, N.~Droukas, and R.~McCreadie, ``FAR-Trans: An investment dataset for financial asset recommendation,'' in \emph{Proc. IJCAI-24 Workshop on Recommender Systems in Finance (Fin-RecSys)}, 2024. [Online]. Available: \url{https://arxiv.org/abs/2407.08692}
+\bibitem{farTransData} University of Glasgow, ``FAR-Trans dataset,'' research data repository. [Online]. Available: \url{https://researchdata.gla.ac.uk/1658/}
+\bibitem{starter} S.~Jin, ``FAR-Trans student starter,'' LLM4Rec course repository, commit 86df0e8, 2026. [Online]. Available: \url{https://github.com/dryjins/RecSys-LLMs/tree/main/project/far-trans}
+\bibitem{baselines} S.~Jin, ``FAR-Trans: Encoder and Ranker baselines,'' LLM4Rec course repository, commit 86df0e8, 2026. [Online]. Available: \url{https://github.com/dryjins/RecSys-LLMs/tree/main/project/far-trans-llm}
+\bibitem{llmrank} Y.~Hou, J.~Zhang, Z.~Lin, H.~Lu, R.~Xie, J.~McAuley, and W.~X.~Zhao, ``Large language models are zero-shot rankers for recommender systems,'' in \emph{Proc. European Conf. Information Retrieval (ECIR)}, 2024. [Online]. Available: \url{https://arxiv.org/abs/2305.08845}
+\bibitem{rankgpt} W.~Sun, L.~Yan, X.~Ma, S.~Wang, P.~Ren, Z.~Chen, D.~Yin, and Z.~Ren, ``Is ChatGPT good at search? Investigating large language models as re-ranking agents,'' in \emph{Proc. Conf. Empirical Methods in Natural Language Processing (EMNLP)}, 2023. [Online]. Available: \url{https://arxiv.org/abs/2304.09542}
+\bibitem{psc} R.~Tang, X.~Zhang, X.~Ma, J.~Lin, and F.~Ture, ``Found in the middle: Permutation self-consistency improves listwise ranking in large language models,'' in \emph{Proc. Conf. North American Chapter of the Association for Computational Linguistics (NAACL)}, 2024. [Online]. Available: \url{https://arxiv.org/abs/2310.07712}
+\bibitem{mcq} C.~Zheng, H.~Zhou, F.~Meng, J.~Zhou, and M.~Huang, ``Large language models are not robust multiple choice selectors,'' in \emph{Proc. Int. Conf. Learning Representations (ICLR)}, 2024. [Online]. Available: \url{https://arxiv.org/abs/2309.03882}
+\bibitem{repeatnet} P.~Ren, Z.~Chen, J.~Li, Z.~Ren, J.~Ma, and M.~de~Rijke, ``RepeatNet: A repeat aware neural recommendation machine for session-based recommendation,'' in \emph{Proc. AAAI Conf. Artificial Intelligence}, 2019. [Online]. Available: \url{https://arxiv.org/abs/1812.02646}
+\bibitem{nbrcheck} M.~Li, S.~Jullien, M.~Ariannezhad, and M.~de~Rijke, ``A next basket recommendation reality check,'' \emph{ACM Trans. Information Systems}, vol.~41, no.~4, 2023. [Online]. Available: \url{https://arxiv.org/abs/2109.14233}
+\bibitem{kosychev3} A.~Kosychev, ``A popularity prior makes an LLM-embedding fill safe, not better,'' Session 3 report, team ``name,'' 2026, folder \texttt{hw-module-2-3}, commit 2b711ad of \url{https://github.com/ak1232320/rec-sys-hw1}
+\end{thebibliography}
+
+\end{document}

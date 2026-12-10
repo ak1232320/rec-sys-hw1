@@ -1,0 +1,14 @@
+{
+ "demo_users": 100,
+ "same_user_set": true,
+ "prefix_equal": 100,
+ "fill_equal": 100,
+ "lr_equal": 100,
+ "prompts_old": 60,
+ "prompts_new": 5913,
+ "isin_prompt_text_identical": 60,
+ "alias_maps_identical": 60,
+ "protocol_hash_767_new": "7367f1e24568a8a8c4651d25fc6f0451cdb502fb422a08b8627ee5c3f2682c5c",
+ "protocol_hash_767_starter_hw2": "7367f1e24568a8a8c4651d25fc6f0451cdb502fb422a08b8627ee5c3f2682c5c",
+ "protocol_hash_equal": true
+}
