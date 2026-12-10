@@ -1,10 +1,10 @@
 # Encoder side of the team project (A. Kosychev): an LLM-embedding fill behind the `latest_buy` prefix
 
-*Draft section for the team short paper, written for the optional C1/C2 feedback. Results below are on
-the **FAR_Trans_FKN_Final** package (500 official users, cutoff 2021-09-01, window up to
-2021-10-31 exclusive, 60 days, 71 users with
-purchases). That package is the FKN cohort's example; our GSB package is released by 11 December 19:59 and
-the same command will be re-run on it. This run was evaluated once with fixed settings; nothing tuned or selected on this package.*
+This section documents Kosychev's encoder experiments for Team 4’s GSB final project. The package-level results below come from the FKN example (500 customers, 71 with purchases, cutoff 2021-09-01, 60 days). The GSB paper also evaluates card paraphrases on twelve separate 30-day FAR-Trans windows. [GSB team paper](../../submission/paper/team_paper.pdf)
+
+## Asset-card paraphrases in the final paper
+
+The two matched runs rank the full eligible catalog with the same TF-IDF retriever. Duplicating the source card gives the control. Replacing the second copy with a cached Qwen3-1.7B paraphrase gives the intervention. All 12 evaluation dates favored the intervention. Across the first six dates the score rose from **0.035892 to 0.036471** (paired difference +0.000578, 97.5% interval [+0.000441, +0.000714]). The six follow-up dates gave +0.000443, of which +0.000416 came from repeat assets. A within-category text shuffle matched the overall gain within uncertainty. These results restrict the claim to this retrieval method and these controls. [Experiment protocols, outputs and failure cases](../../llm-fill-study/README.md)
 
 ## Question and closest prior work (C1)
 
@@ -125,13 +125,9 @@ the HW3 hand checks (one customer's blend scores and nDCG by calculator, the sup
 reproduction on the HW2 users, the model inputs); the official-package results above are not yet
 hand-checked.
 
-## Contribution (A. Kosychev) and proposal for the team submission
+## Contribution (A. Kosychev) and the team benchmark
 
 Everything in `final-project/kosychev` and `hw-module-2-{2,3}` outside teammates' folders: the fill arms,
 the Kaggle inference, the supplied-Encoder replay, the official-package run and its checks, the failure trace.
 
-For the single team method, the evidence on my side supports **mE5 + popularity-prior fill** as the fill
-(best on development and on this package; not an LLM). Combined with Starchenko's LR prefix it was the best
-development pipeline (0.0550 vs 0.0537 for `latest_buy` on the HW3 test cutoffs). The team still has to
-decide the final method, whether it must contain an LLM component, and to run the LR prefix on the
-official users; the research claims about LLMs stay the negative results above.
+The team's FKN benchmark file combines Starchenko's logistic-regression prefix with the **mE5 + popularity-prior fill**. Its nDCG@10 is **0.0678198043** across all 500 customers. This is the runnable configuration used in the team paper. Starchenko's separately reported 8B repeat-purchase features raised a matched tuned system from 0.055202 to 0.055422 on six earlier development dates. [Evaluator output for the FKN CSV](../../submission/outputs/FAR_Trans_FKN_Final/evaluator_output_predictions_csv.json)

@@ -1,0 +1,281 @@
+{
+  "cutoff": "2022-11-01",
+  "end_exclusive": "2022-12-01",
+  "single_target_changes": {
+    "repeat_improves": 44,
+    "new_improves": 7,
+    "repeat_worsens": 7,
+    "new_worsens": 4
+  },
+  "examples": {
+    "improves": {
+      "pseudonymous_user": "1E2709BFB40F677F5C06",
+      "history": [
+        {
+          "buys": 1,
+          "isin": "GRC281121BD8",
+          "raw_fields": {
+            "category": "Bond",
+            "industry": "Non-Ferrous Metals",
+            "market": "XATH",
+            "name": "ELVALHALCOR HELLENIC COPPER AND ALUMINIUM INDUSTRY S.A.",
+            "sector": "Corporate",
+            "subcategory": "Corporate"
+          },
+          "cached_response": "{\"category\": \"Bond\", \"industry\": \"Non-Ferrous Metals\", \"market\": \"XATH\", \"name\": \"ELVALHALCOR HELLENIC COPPER AND ALUMINIUM INDUSTRY S.A.\", \"sector\": \"Corporate\", \"subcategory\": \"Corporate\"}"
+        }
+      ],
+      "repeat": false,
+      "purchased": {
+        "isin": "GRC813119AD1",
+        "raw_fields": {
+          "category": "Bond",
+          "industry": "Power",
+          "market": "XATH",
+          "name": "TERNA ENERGY FINANCE S.A.",
+          "sector": "Corporate",
+          "subcategory": "Corporate"
+        },
+        "cached_response": "{\"category\": \"Bond\", \"industry\": \"Power\", \"market\": \"XATH\", \"name\": \"TERNA ENERGY FINANCE S.A.\", \"sector\": \"Corporate\", \"subcategory\": \"Corporate\"}"
+      },
+      "rankings": {
+        "raw": {
+          "target_rank": 14,
+          "first_ten": [
+            "GRC281121BD8",
+            "GRS281003004",
+            "GRS289103004",
+            "XS2111230285",
+            "XS2307437629",
+            "GRC3931176B0",
+            "XS0969795680",
+            "GRC1441197B3",
+            "US71647NAA72",
+            "US71647NAV10"
+          ]
+        },
+        "para": {
+          "target_rank": 10,
+          "first_ten": [
+            "GRC281121BD8",
+            "GRS281003004",
+            "GRS289103004",
+            "XS2111230285",
+            "XS2307437629",
+            "GRC3931176B0",
+            "GRC1441197B3",
+            "XS0969795680",
+            "GRC8131177B5",
+            "GRC813119AD1"
+          ]
+        }
+      }
+    },
+    "worsens": {
+      "pseudonymous_user": "7B2D863706ADDD8B716F",
+      "history": [
+        {
+          "buys": 2,
+          "isin": "GRS434003000",
+          "raw_fields": {
+            "category": "Stock",
+            "industry": "Utilities - Renewable",
+            "market": "XATH",
+            "name": "PPC SA",
+            "sector": "Utilities",
+            "subcategory": "Large Cap"
+          },
+          "cached_response": "{\"category\": \"Stock\", \"industry\": \"Utilities - Renewable\", \"market\": \"XATH\", \"name\": \"PPC SA\", \"sector\": \"Utilities\", \"subcategory\": \"Large Cap\"}"
+        },
+        {
+          "buys": 1,
+          "isin": "GRS088003017",
+          "raw_fields": {
+            "category": "Stock",
+            "industry": "Steel",
+            "market": "XATH",
+            "name": "ELASTRON  S.A. (CR)",
+            "sector": "Basic Materials",
+            "subcategory": "unknown"
+          },
+          "cached_response": "{\"category\": \"Stock\", \"industry\": \"Steel\", \"market\": \"XATH\", \"name\": \"ELASTRON  S.A. (CR)\", \"sector\": \"Basic Materials\", \"subcategory\": \"unknown\"}"
+        },
+        {
+          "buys": 2,
+          "isin": "GRS003003035",
+          "raw_fields": {
+            "category": "Stock",
+            "industry": "unknown",
+            "market": "XATH",
+            "name": "NATIONAL BANK OF GREECE",
+            "sector": "unknown",
+            "subcategory": "Large Cap"
+          },
+          "cached_response": "National Bank of Greece, Large Cap, Sector: unknown, Industry: unknown, Market: XATH."
+        },
+        {
+          "buys": 3,
+          "isin": "GRS323003012",
+          "raw_fields": {
+            "category": "Stock",
+            "industry": "Banks - Regional",
+            "market": "XATH",
+            "name": "EUROBANK ERGASIAS SERVICES AND HOLDINGS S.A.",
+            "sector": "Financial Services",
+            "subcategory": "Large Cap"
+          },
+          "cached_response": "{\"category\": \"Stock\", \"industry\": \"Banks - Regional\", \"market\": \"XATH\", \"name\": \"EUROBANK ERGASIAS SERVICES AND HOLDINGS S.A.\", \"sector\": \"Financial Services\", \"subcategory\": \"Large Cap\"}"
+        },
+        {
+          "buys": 1,
+          "isin": "CY0109561015",
+          "raw_fields": {
+            "category": "Stock",
+            "industry": "Asset Management",
+            "market": "ENAX",
+            "name": "PHOENIX VEGA MEZZ PLC (CR)",
+            "sector": "Financial Services",
+            "subcategory": "unknown"
+          },
+          "cached_response": "{\"category\": \"Stock\", \"industry\": \"Asset Management\", \"market\": \"ENAX\", \"name\": \"PHOENIX VEGA MEZZ PLC (CR)\", \"sector\": \"Financial Services\", \"subcategory\": \"unknown\"}"
+        },
+        {
+          "buys": 2,
+          "isin": "GRF000037009",
+          "raw_fields": {
+            "category": "MTF",
+            "industry": "unknown",
+            "market": "AEDAK",
+            "name": "DHLOS BLUE CHIPS",
+            "sector": "unknown",
+            "subcategory": "Equity"
+          },
+          "cached_response": "{\"category\": \"MTF\", \"industry\": \"unknown\", \"market\": \"AEDAK\", \"name\": \"DHLOS BLUE CHIPS\", \"sector\": \"unknown\", \"subcategory\": \"Equity\"}"
+        },
+        {
+          "buys": 1,
+          "isin": "GRF000038007",
+          "raw_fields": {
+            "category": "MTF",
+            "industry": "unknown",
+            "market": "AEDAK",
+            "name": "DHLOS SMALL CAP",
+            "sector": "unknown",
+            "subcategory": "Equity"
+          },
+          "cached_response": "{\"category\": \"MTF\", \"industry\": \"unknown\", \"market\": \"AEDAK\", \"name\": \"DHLOS SMALL CAP\", \"sector\": \"unknown\", \"subcategory\": \"Equity\"}"
+        },
+        {
+          "buys": 1,
+          "isin": "GRS419003009",
+          "raw_fields": {
+            "category": "Stock",
+            "industry": "Gambling",
+            "market": "XATH",
+            "name": "OPAP SA",
+            "sector": "Consumer Cyclical",
+            "subcategory": "Large Cap"
+          },
+          "cached_response": "{\"category\": \"Stock\", \"industry\": \"Gambling\", \"market\": \"XATH\", \"name\": \"OPAP SA\", \"sector\": \"Consumer Cyclical\", \"subcategory\": \"Large Cap\"}"
+        },
+        {
+          "buys": 2,
+          "isin": "GRS426003000",
+          "raw_fields": {
+            "category": "Stock",
+            "industry": "Oil & Gas Refining & Marketing",
+            "market": "XATH",
+            "name": "MOTOR OIL REFINERIES SA",
+            "sector": "Energy",
+            "subcategory": "Large Cap"
+          },
+          "cached_response": "{\"category\": \"Stock\", \"industry\": \"Oil & Gas Refining & Marketing\", \"market\": \"XATH\", \"name\": \"MOTOR OIL REFINERIES SA\", \"sector\": \"Energy\", \"subcategory\": \"Large Cap\"}"
+        },
+        {
+          "buys": 1,
+          "isin": "GRS393503008",
+          "raw_fields": {
+            "category": "Stock",
+            "industry": "Conglomerates",
+            "market": "XATH",
+            "name": "MYTILINAIOS SA",
+            "sector": "Industrials",
+            "subcategory": "Large Cap"
+          },
+          "cached_response": "{\"category\": \"Stock\", \"industry\": \"Conglomerates\", \"market\": \"XATH\", \"name\": \"MYTILINAIOS SA\", \"sector\": \"Industrials\", \"subcategory\": \"Large Cap\"}"
+        },
+        {
+          "buys": 1,
+          "isin": "GRS399163005",
+          "raw_fields": {
+            "category": "Stock",
+            "industry": "unknown",
+            "market": "XATH",
+            "name": "KARATZIS  S.A. (CR)",
+            "sector": "unknown",
+            "subcategory": "unknown"
+          },
+          "cached_response": "KARATZIS S.A. (CR) in XATH, stock category and sector unknown."
+        },
+        {
+          "buys": 1,
+          "isin": "GRS331043000",
+          "raw_fields": {
+            "category": "Stock",
+            "industry": "Real Estate Services",
+            "market": "XATH",
+            "name": "ALPHA ASTIKA AKINHTA S.A. (CR)",
+            "sector": "Real Estate",
+            "subcategory": "unknown"
+          },
+          "cached_response": "{\"category\": \"Stock\", \"industry\": \"Real Estate Services\", \"market\": \"XATH\", \"name\": \"ALPHA ASTIKA AKINHTA S.A. (CR)\", \"sector\": \"Real Estate\", \"subcategory\": \"unknown\"}"
+        }
+      ],
+      "repeat": false,
+      "purchased": {
+        "isin": "GRS496003005",
+        "raw_fields": {
+          "category": "Stock",
+          "industry": "Utilities - Renewable",
+          "market": "XATH",
+          "name": "TERNA ENERGY S.A. (CR)",
+          "sector": "Utilities",
+          "subcategory": "Large Cap"
+        },
+        "cached_response": "TERNA ENERGY S.A. (CR) is a large-cap utility in the Renewable sector of the Utilities market."
+      },
+      "rankings": {
+        "raw": {
+          "target_rank": 9,
+          "first_ten": [
+            "GRS323003012",
+            "GRS015003007",
+            "GRS003003035",
+            "GRS014003032",
+            "GRS434003000",
+            "GRS393503008",
+            "GRS426003000",
+            "GRS419003009",
+            "GRS496003005",
+            "GRS470003013"
+          ]
+        },
+        "para": {
+          "target_rank": 16,
+          "first_ten": [
+            "GRS323003012",
+            "GRS015003007",
+            "GRS003003035",
+            "GRS014003032",
+            "GRS434003000",
+            "GRS393503008",
+            "GRS419003009",
+            "GRS426003000",
+            "GRS470003013",
+            "GRF000038007"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,2 +1,7 @@
 *.csv -text
 *.jsonl -text
+
+# Run manifests store SHA-256 of the analysis scripts and their protocols.
+llm-fill-study/*.py text eol=lf
+llm-fill-study/*protocol.md text eol=lf
+llm-fill-study/card_controls.md text eol=lf

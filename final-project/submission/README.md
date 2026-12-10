@@ -1,15 +1,15 @@
-# Team "name" — final project submission, version 1 (for team discussion)
+# GSB final project — Team 4 (“name”)
 
-Members: A. Kosychev, K. Patrushev, M. Starchenko (GSB cohort). Version 1 is built on the FKN example
-package (`FAR_Trans_FKN_Final`, same structure as ours); it will be re-run on the GSB package when it is
-released (by 11 December 2026, 19:59 MSK). Team deadline: 15 December 2026, 23:59 MSK.
+Members: A. Kosychev, K. Patrushev and M. Starchenko. Our GSB paper tests whether a Qwen3-1.7B asset-card paraphrase improves a fixed TF-IDF retriever across twelve evaluation dates. The FKN example package provides a separate reproducibility check for the team's repeat-purchase regression and mE5 fill.
 
 | Deliverable | File |
 |---|---|
-| Short paper (PDF) | [paper/team_paper_v1.pdf](paper/team_paper_v1.pdf) (source `paper/paper.md`, built by `paper/build_paper.py`) |
-| Official predictions | `outputs/<package>/predictions.csv` — one method, `lr_prefix_e5_fill`, 5,000 rows |
-| Evaluator output for that exact file | `outputs/<package>/evaluator_output_predictions_csv.json` |
+| Short paper for submission | [team_paper.pdf](paper/team_paper.pdf) · [Source](paper/paper.md) |
+| Defence | [Editable slides](slides/defence_v2/team4_defence.pptx) · [Presentation PDF](slides/defence_v2/team4_defence.pdf) |
+| FKN example predictions | [predictions.csv](outputs/FAR_Trans_FKN_Final/predictions.csv) — one method, `lr_prefix_e5_fill`, 5,000 rows |
+| Evaluator output for this CSV | [evaluator_output_predictions_csv.json](outputs/FAR_Trans_FKN_Final/evaluator_output_predictions_csv.json) · nDCG@10 0.0678198043 across 500 FKN users |
 | All scores, checks, settings, timings | `outputs/<package>/team_metrics.json`; development evidence `outputs/dev_summary.json` |
+| Twelve-window card study and error analysis | [Study report, protocols, outputs and commands](../llm-fill-study/README.md) |
 
 ## Final method: `lr_prefix_e5_fill`
 
@@ -42,10 +42,12 @@ From the repository root:
 ```bash
 python final-project/submission/src/team_pipeline.py --package /path/to/FAR_Trans_<cohort>_Final
 python final-project/submission/src/collect_dev.py          # development evidence of all three members
-py -3.12 final-project/submission/paper/build_paper.py      # the PDF (needs markdown, playwright, Chrome)
+python -B final-project/submission/paper/build_paper.py     # current PDF (needs markdown, playwright and Chrome)
 # check the file independently, from the package folder:
 python fkn_final_evaluate.py --data-dir /path/to/FAR-Trans --predictions /path/to/predictions.csv
 ```
+
+To rebuild the paper, include the local `final-project/llm-fill-study` directory and its results. The builder checks the source and protocol hashes for the three study runs and the evaluator hash for the FKN CSV. It reads Mark's metrics from Git object `8be3b4800d94459e22264b018744dcd17dffdae0` (fetch `origin starchenko/final-llm-fill` if needed). The earlier discussion PDF has the filename `team_paper_v1.pdf`.
 
 `team_pipeline.py` stops unless: the dataset and user-list checksums match the package; the LR integration
 reproduces Starchenko's HW2 value on the 100 teaching users exactly (0.034270535542113255); every past-asset
