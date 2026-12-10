@@ -1,7 +1,8 @@
 """Boosted prefix ranker with and without LLM features (final project, Starchenko).
 
-Input:  in/gbm_table.jsonl.gz and in/gbm_table_meta.json (build_gbm_table.py)
-Output: out/gbm/gbm_prefix_metrics.json
+Usage:  python train_gbm.py [TAG]
+Input:  in/gbm_table[_TAG].jsonl.gz and in/gbm_table[_TAG]_meta.json (build_gbm_table.py)
+Output: out/gbm/gbm_prefix_metrics[_TAG].json
 
 Training data = the three tune cutoffs (2020-09-01 ... 2021-03-01), where the LoRA scores are out of
 sample; test = the six team test cutoffs, untouched until the end. Every arm orders the same past
@@ -20,7 +21,7 @@ Hyper-parameters per arm by leave-one-tune-cutoff-out (mean labelled nDCG@10 of 
 cutoff), then a refit on all three tune cutoffs. Macro all-warm = labelled mean x labelled / warm
 per cutoff; the mE5 fill is added by the team3 additivity (meta from llm_fill_metrics.json).
 """
-import gzip, itertools, json, math, os, platform, time
+import gzip, itertools, json, math, os, platform, sys, time
 
 import lightgbm as lgb
 import numpy as np
@@ -30,8 +31,9 @@ from sklearn.preprocessing import StandardScaler
 
 W = '/home/mstarchenko/llm_fill'
 K = 10
-recs = [json.loads(l) for l in gzip.open(f'{W}/in/gbm_table.jsonl.gz', 'rt', encoding='utf-8')]
-meta = json.load(open(f'{W}/in/gbm_table_meta.json'))
+SUFFIX = f'_{sys.argv[1]}' if len(sys.argv) > 1 else ''   # e.g. "ctx": the table built from the context LoRA
+recs = [json.loads(l) for l in gzip.open(f'{W}/in/gbm_table{SUFFIX}.jsonl.gz', 'rt', encoding='utf-8')]
+meta = json.load(open(f'{W}/in/gbm_table{SUFFIX}_meta.json'))
 LR_KEYS = sorted({k for r in recs for it in r['items'] for k in it['lr']})
 LLM_KEYS = ['llm_logit', 'llm_log_rank']
 EMB_KEYS = ['cos_e5_rest']
@@ -169,7 +171,8 @@ result = {'train_cutoffs': TUNE, 'test_cutoffs': TEST, 'features': {'lr': LR_KEY
           'versions': {'lightgbm': lgb.__version__, 'sklearn': sklearn.__version__, 'numpy': np.__version__,
                        'python': platform.python_version()}}
 os.makedirs(f'{W}/out/gbm', exist_ok=True)
-json.dump(result, open(f'{W}/out/gbm/gbm_prefix_metrics.json', 'w'), indent=1)
+result['table'] = f'gbm_table{SUFFIX}'
+json.dump(result, open(f'{W}/out/gbm/gbm_prefix_metrics{SUFFIX}.json', 'w'), indent=1)
 lb = macro['recency']
 for a in ARMS:
     print(f'  {a:<12} {macro[a]:.5f} ({(macro[a] / lb - 1) * 100:+.2f}%)  with mE5 fill {team[a]:.5f} ({(team[a] / lb - 1) * 100:+.2f}%)')
