@@ -11,6 +11,9 @@ labelled user-windows with a customer bootstrap. Only the vector spaces are new:
   e5x   mE5-base, original text + Qwen3-32B description              LLM enrichment, same encoder
   e5s   mE5-base, original text + description of ANOTHER asset       ablation: content vs length
   q8x   Qwen3-Embedding-8B, enriched text                            both
+  blb   BLaIR-roberta-base, original text                            recommendation-specific encoder
+  bll   BLaIR-roberta-large, original text                           (Hou et al. 2024, Amazon Reviews
+  bllx  BLaIR-roberta-large, enriched text                            2023; server/embed_blair.py)
 
 The LR prefix is then combined with each fill by the exact additivity used in team3.py.
 Run (from the repository root): python final-project/starchenko/eval_llm_fill.py
@@ -35,13 +38,17 @@ from fill import DenseSpace  # noqa: E402
 EMB = S / 'embeddings'
 PILOT = REPO / 'hw-module-2-1' / 'experiments' / 'starchenko' / 'pilot_prefix_lr.json'
 NEW = {'q8': 'q8_orig', 'e5x': 'e5_enr', 'e5s': 'e5_shuf', 'q8x': 'q8_enr'}
-SPACES = ('e5', 'llm', 'q8', 'e5x', 'e5s', 'q8x')
+BLAIR = {'blb': 'blb_orig', 'bll': 'bll_orig', 'bllx': 'bll_enr'}
+SPACES = ('e5', 'llm', 'q8', 'e5x', 'e5s', 'q8x', 'blb', 'bll', 'bllx')
 ARMS = ('pop_fill',) + tuple(f'{s}_blend' for s in SPACES)
 PAIRS = (('e5x_blend', 'e5_blend'), ('q8_blend', 'e5_blend'), ('q8x_blend', 'e5_blend'),
          ('q8x_blend', 'q8_blend'), ('e5x_blend', 'e5s_blend'), ('q8x_blend', 'e5x_blend'),
          ('llm_blend', 'e5_blend'),
+         ('blb_blend', 'e5_blend'), ('bll_blend', 'e5_blend'), ('bllx_blend', 'e5_blend'),
+         ('bllx_blend', 'bll_blend'),
          ('e5_blend', 'pop_fill'), ('llm_blend', 'pop_fill'), ('q8_blend', 'pop_fill'),
-         ('e5x_blend', 'pop_fill'), ('e5s_blend', 'pop_fill'), ('q8x_blend', 'pop_fill'))
+         ('e5x_blend', 'pop_fill'), ('e5s_blend', 'pop_fill'), ('q8x_blend', 'pop_fill'),
+         ('blb_blend', 'pop_fill'), ('bll_blend', 'pop_fill'), ('bllx_blend', 'pop_fill'))
 
 
 def load_all_tables():
@@ -52,6 +59,11 @@ def load_all_tables():
         raise ValueError('new embeddings are not aligned with the exported asset texts')
     tables = {'e5': hw2['e5_fill'], 'llm': hw2['llm_fill']}
     for space, key in NEW.items():
+        tables[space] = dict(zip(exported, np.load(EMB / f'{key}.npy')))
+    man_b = json.loads((EMB / 'manifest_blair.json').read_text(encoding='utf-8'))
+    if man_b['texts_sha256'] != exported or man_b['enriched_sha256'] != man['enriched_sha256']:
+        raise ValueError('BLaIR embeddings are not aligned with the exported / enriched texts')
+    for space, key in BLAIR.items():
         tables[space] = dict(zip(exported, np.load(EMB / f'{key}.npy')))
     # sanity: mE5 recomputed on the A100 must equal the team's Kaggle vectors
     e5_server = dict(zip(exported, np.load(EMB / 'e5_orig.npy')))
@@ -102,7 +114,7 @@ def main():
             lab = his['ndcg_labelled']['lr_prefix'] + per[c][f]['labelled'] - per[c]['pop_fill']['labelled']
             vals.append(lab * b['labelled_users'] / b['warm_users'])
         team[f'lr_prefix+{f}'] = sum(vals) / len(vals)
-    result = {'spaces': SPACES, 'new_embedding_keys': NEW, 'sanity': sanity,
+    result = {'spaces': SPACES, 'new_embedding_keys': dict(NEW, **BLAIR), 'sanity': sanity,
               'lambda_star': {a: rm.LAMBDAS[k] for a, k in lam_index.items()},
               'lambda_curves_all_warm_macro': curves, 'arms': arms,
               'demo_100': rm.demo_table(rows, lam_index, arms, DEMO_USERS),

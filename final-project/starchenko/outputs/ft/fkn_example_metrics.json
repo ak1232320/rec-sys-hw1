@@ -11,9 +11,38 @@
   "latest_buy": 0.06422460274011026,
   "lr_prefix_e5_fill": 0.067819804329854,
   "ft_prefix_e5_fill": 0.06409392976531815,
-  "blend_prefix_e5_fill": 0.06627256690227544
+  "blend_prefix_e5_fill": 0.06627256690227544,
+  "lr_tune_prefix_e5_fill": 0.06784347959329318,
+  "lr_tune_llm_prefix_e5_fill": 0.06798992493767744
  },
  "paired": {
+  "lr_tune_llm_prefix_e5_fill-lr_prefix_e5_fill": {
+   "mean_diff": 0.0001701206078234261,
+   "better": 7,
+   "worse": 9,
+   "ci95": [
+    -0.0019954265010692137,
+    0.0028177502788529047
+   ]
+  },
+  "lr_tune_llm_prefix_e5_fill-lr_tune_prefix_e5_fill": {
+   "mean_diff": 0.0001464453443842616,
+   "better": 6,
+   "worse": 8,
+   "ci95": [
+    -0.0018425179410366047,
+    0.002693080140598354
+   ]
+  },
+  "lr_tune_prefix_e5_fill-lr_prefix_e5_fill": {
+   "mean_diff": 2.367526343916443e-05,
+   "better": 6,
+   "worse": 6,
+   "ci95": [
+    -0.0007444839166954972,
+    0.0007944598367941207
+   ]
+  },
   "blend_prefix_e5_fill-lr_prefix_e5_fill": {
    "mean_diff": -0.001547237427578566,
    "better": 8,
