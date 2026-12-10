@@ -1,0 +1,43 @@
+﻿sanity {'e5_server_vs_kaggle_max_abs_diff': 9.499490261077881e-07, 'e5_server_vs_kaggle_min_cosine': 0.9999998807907104}
+2020-09-01 7125 1131 15.64
+2020-12-01 7790 1633 23.29
+2021-03-01 8293 1699 23.34
+2021-06-01 10404 1178 20.87
+2021-09-01 11894 1316 23.0
+2021-12-01 13258 966 19.24
+2022-03-01 14156 1961 26.88
+2022-06-01 14475 1268 19.96
+2022-09-01 14926 1011 20.22
+lambda*: {'e5_blend': 0.03, 'llm_blend': 0.75, 'q8_blend': 0.75, 'e5x_blend': 0.75, 'e5s_blend': 0.075, 'q8x_blend': 1.5}
+  popularity           test all-warm 0.02672 (-50.2%)  labelled 0.2656  with-new 0.1784
+  cbf                  test all-warm 0.02794 (-47.9%)  labelled 0.2822  with-new 0.1279
+  latest_buy           test all-warm 0.05365 (+0.0%)  labelled 0.5472  with-new 0.2441
+  latest_buy_or_sell   test all-warm 0.05291 (-1.4%)  labelled 0.5392  with-new 0.2448
+  pop_fill             test all-warm 0.05365 (+0.0%)  labelled 0.5472  with-new 0.2441
+  e5_blend             test all-warm 0.05430 (+1.2%)  labelled 0.5538  with-new 0.2614
+  llm_blend            test all-warm 0.05380 (+0.3%)  labelled 0.5487  with-new 0.2486
+  q8_blend             test all-warm 0.05378 (+0.2%)  labelled 0.5485  with-new 0.2482
+  e5x_blend            test all-warm 0.05371 (+0.1%)  labelled 0.5478  with-new 0.2459
+  e5s_blend            test all-warm 0.05374 (+0.2%)  labelled 0.5481  with-new 0.2465
+  q8x_blend            test all-warm 0.05377 (+0.2%)  labelled 0.5483  with-new 0.2475
+  e5x_blend-e5_blend       -0.0057 [-0.0070, -0.0045]  better 160 worse 414
+  q8_blend-e5_blend        -0.0050 [-0.0063, -0.0037]  better 179 worse 362
+  q8x_blend-e5_blend       -0.0051 [-0.0065, -0.0039]  better 166 worse 384
+  q8x_blend-q8_blend       -0.0002 [-0.0006, +0.0002]  better 54 worse 115
+  e5x_blend-e5s_blend      -0.0003 [-0.0008, +0.0003]  better 129 worse 176
+  q8x_blend-e5x_blend      +0.0006 [+0.0003, +0.0009]  better 91 worse 18
+  llm_blend-e5_blend       -0.0048 [-0.0061, -0.0036]  better 170 worse 378
+  e5_blend-pop_fill        +0.0064 [+0.0051, +0.0077]  better 424 worse 154
+  llm_blend-pop_fill       +0.0016 [+0.0012, +0.0021]  better 167 worse 27
+  q8_blend-pop_fill        +0.0014 [+0.0010, +0.0019]  better 177 worse 55
+  e5x_blend-pop_fill       +0.0006 [+0.0003, +0.0009]  better 99 worse 47
+  e5s_blend-pop_fill       +0.0009 [+0.0003, +0.0014]  better 181 worse 112
+  q8x_blend-pop_fill       +0.0012 [+0.0008, +0.0017]  better 157 worse 56
+  lr_prefix+pop_fill           0.05436 (+1.3%)
+  lr_prefix+e5_blend           0.05501 (+2.5%)
+  lr_prefix+llm_blend          0.05451 (+1.6%)
+  lr_prefix+q8_blend           0.05449 (+1.6%)
+  lr_prefix+e5x_blend          0.05442 (+1.4%)
+  lr_prefix+e5s_blend          0.05445 (+1.5%)
+  lr_prefix+q8x_blend          0.05448 (+1.5%)
+done in 396.8 s

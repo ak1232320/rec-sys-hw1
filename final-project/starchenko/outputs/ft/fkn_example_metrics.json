@@ -1,0 +1,54 @@
+{
+ "package": "FAR_Trans_FKN_Final",
+ "cutoff": "2021-09-01",
+ "horizon_days": 60,
+ "users": 500,
+ "nonempty_truth": 71,
+ "blend_w_from_tune": 1.5,
+ "users_reordered": 297,
+ "users_missing_scores": 0,
+ "ndcg_at_10": {
+  "latest_buy": 0.06422460274011026,
+  "lr_prefix_e5_fill": 0.067819804329854,
+  "ft_prefix_e5_fill": 0.06409392976531815,
+  "blend_prefix_e5_fill": 0.06627256690227544
+ },
+ "paired": {
+  "blend_prefix_e5_fill-lr_prefix_e5_fill": {
+   "mean_diff": -0.001547237427578566,
+   "better": 8,
+   "worse": 16,
+   "ci95": [
+    -0.003411213545883597,
+    0.00014940749911213148
+   ]
+  },
+  "ft_prefix_e5_fill-lr_prefix_e5_fill": {
+   "mean_diff": -0.0037258745645358635,
+   "better": 4,
+   "worse": 20,
+   "ci95": [
+    -0.006476401558352099,
+    -0.0015491803480790376
+   ]
+  },
+  "blend_prefix_e5_fill-latest_buy": {
+   "mean_diff": 0.002047964162165192,
+   "better": 22,
+   "worse": 12,
+   "ci95": [
+    -0.003340902530228859,
+    0.0069821362249144776
+   ]
+  },
+  "ft_prefix_e5_fill-latest_buy": {
+   "mean_diff": -0.00013067297479210505,
+   "better": 19,
+   "worse": 16,
+   "ci95": [
+    -0.005975209445245413,
+    0.005039867654406832
+   ]
+  }
+ }
+}

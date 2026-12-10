@@ -1,0 +1,25 @@
+{
+ "model": {
+  "repo": "Qwen/Qwen3-32B-AWQ",
+  "revision": "0499c3ac83fdef8810b907a23894ba91e95eddd8",
+  "seconds": 1628.1
+ },
+ "settings": {
+  "temperature": 0.0,
+  "max_tokens": 24,
+  "seed": 0,
+  "max_model_len": 2048,
+  "gpu_memory_utilization": 0.75,
+  "enable_thinking": false
+ },
+ "instruction": "Below are the fields of one financial asset (name | category | subcategory | sector | industry | market) from a bank's records; some fields may be missing.\nName the issuer group of this asset: for a stock or a bond, the company or corporate group that issues it; for a fund or an ETF, the fund family or asset manager brand. Different spellings and transliterations of the same group must get the same name.\nAnswer with the short common English name of the group only (for example: National Bank of Greece, Mytilineos, BlackRock, Eurobank, Delos). If you cannot tell, answer: unknown\nAsset: ",
+ "texts": 736,
+ "model_load_seconds": 82.9,
+ "generation_seconds": 26.7,
+ "versions": {
+  "vllm": "0.19.1",
+  "torch": "2.10.0+cu128",
+  "transformers": "5.20.2",
+  "python": "3.10.12"
+ }
+}
