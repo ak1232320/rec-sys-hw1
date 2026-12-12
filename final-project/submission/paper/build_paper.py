@@ -50,6 +50,9 @@ def sources():
     change = first['contrasts']['generated_card']
     second = follow['contrasts']['qwen_vs_raw']
     credit = c['credit_decomposition']['contrasts']
+    runs = read(GSB / 'outputs/generation_runs.json')
+    if runs['code_sha256'] != sha(GSB / 'src/generation_runs.py') or len(runs['runs']) != 8:
+        raise ValueError('Generation runs were not scored by the current code.')
     gate = pick['contrasts'][pick['chosen'] + '-lr_prefix_e5_fill']
     derived = dict(first_relative=change['delta'] / first['ndcg']['full_raw'],
                    repeat_share=credit['repeat_qwen_vs_raw']['delta'] / second['delta'],
@@ -57,10 +60,11 @@ def sources():
                    cards_changed=sum(card['cards_changed_by_qwen'].values()),
                    cards_copied=785 - sum(card['cards_changed_by_qwen'].values()),
                    gate=gate['mean_diff'], gate_ci=gate['ci95'], gate_months=gate['months_better'],
+                   runs_clear=sum(x['official']['ci95'][0] > 0 for x in runs['runs'].values()),
                    permuted_gain=-card['contrasts']['our_qwen_vs_permuted']['total']['mean_diff'],
                    permuted_ci=[-x for x in card['contrasts']['our_qwen_vs_permuted']['total']['ci95'][::-1]])
     return dict(a=first, f=follow, cr=credit, b=b['additional'], mark=mark, derived=derived,
-                g=card, s=pick, e=ev, o=official, r=run, gr=read(GSB / 'outputs/generation_runs.json') if (GSB / 'outputs/generation_runs.json').exists() else None, t=read(GSB / 'outputs/timing.json'),
+                g=card, s=pick, e=ev, o=official, r=run, gr=runs, t=read(GSB / 'outputs/timing.json'),
                 kp=read(ROOT / 'final-project/patrushev/outputs/FAR_Trans_FKN_Final/official_metrics.json'),
                 main=a, examples=read(STUDY / 'outputs/examples.json')['examples'],
                 dev=read(OUT / 'dev_summary.json'), gen=read(ROOT / 'hw-module-2-3/kaggle/output/manifest.json'))
@@ -88,11 +92,12 @@ def runs_figure(data):
         out.append(f'<text x="{x0}" y="14" class="head">{title}</text>')
         for tick in [t / 1000 for t in range(-10, 40, 5) if lo <= t / 1000 <= hi]:
             out.append(f'<line x1="{x(tick):.1f}" x2="{x(tick):.1f}" y1="{top - 6}" y2="{bottom}" stroke="{"#60736f" if tick == 0 else "#dfe7e3"}"/>'
-                       f'<text x="{x(tick):.1f}" y="{bottom + 13}" class="tick">{f"{tick:+.3f}" if tick else "0"}</text>')
+                       f'<text x="{x(tick):.1f}" y="{bottom + 13}" class="tick">{f"{tick:+.3f}".replace("-", "−") if tick else "0"}</text>')
         for k, row in enumerate(rows):
             y, e = top + step * k + 7, row[col]
             if not e:
-                out.append(f'<text x="{x0 + 4}" y="{y + 4}" class="tick" style="text-anchor:start">not shipped with the package</text>')
+                out.append(f'<rect x="{x0}" y="{y - 7}" width="150" height="14" fill="#fff"/>'
+                           f'<text x="{x0 + 2}" y="{y + 4}" class="tick" style="text-anchor:start">text not in the package</text>')
                 continue
             out.append(f'<line x1="{x(e["ci95"][0]):.1f}" x2="{x(e["ci95"][1]):.1f}" y1="{y}" y2="{y}" stroke="#1f7a70" stroke-width="2"/>'
                        f'<circle cx="{x(e["mean_diff"]):.1f}" cy="{y}" r="4.2" fill="#1f7a70" stroke="#fff" stroke-width="1.5"/>')

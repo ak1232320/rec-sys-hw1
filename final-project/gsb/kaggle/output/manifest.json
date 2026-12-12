@@ -1,0 +1,91 @@
+{
+ "model": "Qwen/Qwen3-1.7B",
+ "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+ "resolved_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+ "prompts": 736,
+ "max_new_tokens": 160,
+ "gpu": "Tesla T4",
+ "torch": "2.11.0+cu130",
+ "transformers": "4.57.6",
+ "python": "3.13.16",
+ "runs": {
+  "sample1_float32": {
+   "dtype": "torch.float32",
+   "batch": 32,
+   "seed": 1,
+   "decoding": {
+    "do_sample": true,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20
+   },
+   "seconds": 213.4
+  },
+  "sample2_float32": {
+   "dtype": "torch.float32",
+   "batch": 32,
+   "seed": 2,
+   "decoding": {
+    "do_sample": true,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20
+   },
+   "seconds": 214.8
+  },
+  "sample3_float32": {
+   "dtype": "torch.float32",
+   "batch": 32,
+   "seed": 3,
+   "decoding": {
+    "do_sample": true,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20
+   },
+   "seconds": 214.9
+  },
+  "sample4_float32": {
+   "dtype": "torch.float32",
+   "batch": 32,
+   "seed": 4,
+   "decoding": {
+    "do_sample": true,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20
+   },
+   "seconds": 215.1
+  },
+  "sample5_float32": {
+   "dtype": "torch.float32",
+   "batch": 32,
+   "seed": 5,
+   "decoding": {
+    "do_sample": true,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "top_k": 20
+   },
+   "seconds": 214.1
+  },
+  "greedy_float32": {
+   "dtype": "torch.float32",
+   "batch": 1,
+   "seed": null,
+   "decoding": {
+    "do_sample": false
+   },
+   "seconds": 1217.0
+  },
+  "greedy_float16": {
+   "dtype": "torch.float16",
+   "batch": 1,
+   "seed": null,
+   "decoding": {
+    "do_sample": false
+   },
+   "seconds": 1234.6
+  }
+ }
+}

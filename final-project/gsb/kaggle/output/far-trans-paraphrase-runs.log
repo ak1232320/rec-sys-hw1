@@ -1,0 +1,47 @@
+[{"stream_name":"stderr","time":20.951931874,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":20.951975581,"data":"gradio-client 2.7.2 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":20.951980243,"data":"gradio 6.30.0 requires huggingface-hub\u003c3.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":20.951983051,"data":"gradio 6.30.0 requires pillow\u003c13.0,\u003e=8.0, but you have pillow 13.0.0 which is incompatible.\n"}
+,{"stream_name":"stderr","time":20.951985977,"data":"diffusers 0.42.0 requires huggingface-hub\u003c3.0,\u003e=1.32.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":43.459755797,"data":"`torch_dtype` is deprecated! Use `dtype` instead!\n"}
+,{"stream_name":"stderr","time":61.561412426,"data":"WARNING: All log messages before absl::InitializeLog() is called are written to STDERR\n"}
+,{"stream_name":"stderr","time":61.561454494,"data":"I0000 00:00:1797073025.610709       7 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.\n"}
+,{"stream_name":"stderr","time":75.444488152,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [00:07\u003c00:07,  7.94s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:07\u003c00:00,  3.97s/it]\n"}
+,{"stream_name":"stderr","time":93.263438029,"data":"\rLoading checkpoint shards:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rLoading checkpoint shards:  50%|█████     | 1/2 [00:02\u003c00:02,  2.95s/it]\rLoading checkpoint shards: 100%|██████████| 2/2 [00:03\u003c00:00,  1.51s/it]\rLoading checkpoint shards: 100%|██████████| 2/2 [00:03\u003c00:00,  1.72s/it]\n"}
+,{"stream_name":"stdout","time":104.077989035,"data":"sample1_float32 0 8s\n"}
+,{"stream_name":"stdout","time":309.0476198,"data":"sample1_float32 {'dtype': 'torch.float32', 'batch': 32, 'seed': 1, 'decoding': {'do_sample': True, 'temperature': 0.7, 'top_p': 0.8, 'top_k': 20}, 'seconds': 213.4}\n"}
+,{"stream_name":"stdout","time":315.810790568,"data":"sample2_float32 0 7s\n"}
+,{"stream_name":"stdout","time":523.861861198,"data":"sample2_float32 {'dtype': 'torch.float32', 'batch': 32, 'seed': 2, 'decoding': {'do_sample': True, 'temperature': 0.7, 'top_p': 0.8, 'top_k': 20}, 'seconds': 214.8}\n"}
+,{"stream_name":"stdout","time":530.573420593,"data":"sample3_float32 0 7s\n"}
+,{"stream_name":"stdout","time":738.718581729,"data":"sample3_float32 {'dtype': 'torch.float32', 'batch': 32, 'seed': 3, 'decoding': {'do_sample': True, 'temperature': 0.7, 'top_p': 0.8, 'top_k': 20}, 'seconds': 214.9}\n"}
+,{"stream_name":"stdout","time":745.447803778,"data":"sample4_float32 0 7s\n"}
+,{"stream_name":"stdout","time":953.793829288,"data":"sample4_float32 {'dtype': 'torch.float32', 'batch': 32, 'seed': 4, 'decoding': {'do_sample': True, 'temperature': 0.7, 'top_p': 0.8, 'top_k': 20}, 'seconds': 215.1}\n"}
+,{"stream_name":"stdout","time":960.512896182,"data":"sample5_float32 0 7s\n"}
+,{"stream_name":"stdout","time":1167.899141878,"data":"sample5_float32 {'dtype': 'torch.float32', 'batch': 32, 'seed': 5, 'decoding': {'do_sample': True, 'temperature': 0.7, 'top_p': 0.8, 'top_k': 20}, 'seconds': 214.1}\n"}
+,{"stream_name":"stderr","time":1167.901322217,"data":"The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.\n"}
+,{"stream_name":"stdout","time":1169.238071706,"data":"greedy_float32 0 1s\n"}
+,{"stream_name":"stdout","time":1340.119044918,"data":"greedy_float32 100 172s\n"}
+,{"stream_name":"stdout","time":1505.583315874,"data":"greedy_float32 200 338s\n"}
+,{"stream_name":"stdout","time":1673.468085055,"data":"greedy_float32 300 506s\n"}
+,{"stream_name":"stdout","time":1838.664664823,"data":"greedy_float32 400 671s\n"}
+,{"stream_name":"stdout","time":1999.489404634,"data":"greedy_float32 500 832s\n"}
+,{"stream_name":"stdout","time":2168.24672613,"data":"greedy_float32 600 1000s\n"}
+,{"stream_name":"stdout","time":2326.573847286,"data":"greedy_float32 700 1159s\n"}
+,{"stream_name":"stdout","time":2384.904188933,"data":"greedy_float32 {'dtype': 'torch.float32', 'batch': 1, 'seed': None, 'decoding': {'do_sample': False}, 'seconds': 1217.0}\n"}
+,{"stream_name":"stderr","time":2387.718202015,"data":"\rLoading checkpoint shards:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rLoading checkpoint shards:  50%|█████     | 1/2 [00:02\u003c00:02,  2.14s/it]\rLoading checkpoint shards: 100%|██████████| 2/2 [00:02\u003c00:00,  1.12s/it]\rLoading checkpoint shards: 100%|██████████| 2/2 [00:02\u003c00:00,  1.27s/it]\n"}
+,{"stream_name":"stdout","time":2391.146921525,"data":"greedy_float16 0 2s\n"}
+,{"stream_name":"stdout","time":2563.170581072,"data":"greedy_float16 100 174s\n"}
+,{"stream_name":"stdout","time":2730.505899308,"data":"greedy_float16 200 342s\n"}
+,{"stream_name":"stdout","time":2902.348836648,"data":"greedy_float16 300 514s\n"}
+,{"stream_name":"stdout","time":3071.901966302,"data":"greedy_float16 400 683s\n"}
+,{"stream_name":"stdout","time":3235.684887264,"data":"greedy_float16 500 847s\n"}
+,{"stream_name":"stdout","time":3405.936702874,"data":"greedy_float16 600 1017s\n"}
+,{"stream_name":"stdout","time":3564.492112535,"data":"greedy_float16 700 1176s\n"}
+,{"stream_name":"stdout","time":3623.346807205,"data":"greedy_float16 {'dtype': 'torch.float16', 'batch': 1, 'seed': None, 'decoding': {'do_sample': False}, 'seconds': 1234.6}\n"}
+,{"stream_name":"stderr","time":3631.425708787,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3631.425747597,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3631.695479867,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3631.695508776,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3632.597790256,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3633.169380117,"data":"[NbConvertApp] Writing 363606 bytes to __results__.html\n"}
+]

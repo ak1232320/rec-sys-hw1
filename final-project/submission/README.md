@@ -24,7 +24,9 @@ pair use the same customers, catalogue, profile and ranking. Only the second tex
 Extra controls for B: a literal template on exactly the cards Qwen changed, paraphrases shuffled within a category, and a
 view that holds only the asset's ISIN. Scores, intervals and the repeat/new split are in
 [card_pair.json](../gsb/outputs/card_pair.json). The exact lists are in
-[predictions_card_arms.csv](../gsb/outputs/predictions_card_arms.csv).
+[predictions_card_arms.csv](../gsb/outputs/predictions_card_arms.csv). Pair B is one of eight generation runs. All eight,
+with the rule fixed before they were made ([generation_protocol.md](../gsb/generation_protocol.md)), are in
+[generation_runs.json](../gsb/outputs/generation_runs.json): the gain ranges from −0.0005 to +0.0118, median +0.0043.
 
 ## The submitted method
 
@@ -46,6 +48,7 @@ the package in `FAR_Trans_GSB_Final_433_v2/`. From the repository root:
 PKG=FAR_Trans_GSB_Final_433_v2
 python -B final-project/gsb/src/gsb_data.py $PKG                  # the cohort rule returns the 433 official IDs
 python -B final-project/gsb/src/card_pair.py --package $PKG       # section 2 of the paper
+python -B final-project/gsb/src/generation_runs.py --package $PKG # section 3, eight generation runs
 python -B final-project/gsb/src/ranker.py select                  # validation on past months, about 40 min
 python -B final-project/gsb/src/ranker.py predict --package $PKG  # writes predictions.csv
 python -B final-project/gsb/src/evaluate.py --package $PKG        # package evaluator and paired comparisons

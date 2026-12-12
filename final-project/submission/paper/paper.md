@@ -2,7 +2,7 @@
 
 <div class="byline"><strong>GSB · LLM4Rec Final Project · Encoder track</strong><br>Team 4 (“name”) · Aleksei Kosychev, Konstantin Patrushev and Mark Starchenko</div>
 
-**Abstract.** We add a Qwen3-1.7B paraphrase to each asset card of a fixed TF-IDF recommender and change nothing else. On the official GSB list (433 customers) our paraphrases raise nDCG@10 from {{g:our_card_arms/card_original/ndcg_at_10|.6f}} to **{{g:our_card_arms/card_qwen/ndcg_at_10|.6f}}**, difference {{g:contrasts/our_qwen_vs_original/total/mean_diff|+.4f}} {{g:contrasts/our_qwen_vs_original/total/ci95|ci4}}. The course’s own run of the same Encoder gains {{g:contrasts/course_qwen_vs_original/total/mean_diff|+.4f}}, and its interval includes zero. The gain comes from assets the customer had already bought. Paraphrases handed to the wrong asset of the same category score even higher, so we found no sign that the meaning of the text helps. The submitted file comes from a learned ranker that uses no generated text: **{{e:metrics/ndcg_at_10|.6f}}** against {{g:course_references/latest_buy/ndcg_at_10|.6f}} for Latest Buy.
+**Abstract.** We add a Qwen3-1.7B paraphrase to each asset card of a fixed TF-IDF recommender and change nothing else. On the official GSB list (433 customers) the answer depends on the generation run. Eight runs of the same model and prompt change nDCG@10 by {{gr:summary/official/min|+.4f}} to {{gr:summary/official/max|+.4f}}, median {{gr:summary/official/median|+.4f}}, from a control score of {{g:our_card_arms/card_original/ndcg_at_10|.4f}}, and {{derived:runs_clear}} of the eight intervals lie above zero. The course’s own run gains {{g:contrasts/course_qwen_vs_original/total/mean_diff|+.4f}}, with an interval that includes zero. In our first run, which we analysed in detail, the gain comes from assets the customer had already bought, and paraphrases handed to the wrong asset of the same category do even better. We conclude that the benefit is small and unreliable, and we found no sign that the meaning of the text helps. The submitted file comes from a learned ranker that uses no generated text: **{{e:metrics/ndcg_at_10|.6f}}** against {{g:course_references/latest_buy/ndcg_at_10|.6f}} for Latest Buy.
 
 ## 1. One change in a fixed recommender
 
@@ -16,20 +16,26 @@ Cutoff 1 September 2021, 60-day window, 433 customers. The package evaluator sco
 
 {{table:cards}}
 
-**Does it help?** In B the paraphrase helps {{g:contrasts/our_qwen_vs_original/total/better}} customers and hurts {{g:contrasts/our_qwen_vs_original/total/worse}}. It also beats a literal “Field: value” template on exactly the cards Qwen changed, by {{g:contrasts/our_qwen_vs_template/total/mean_diff|+.4f}} {{g:contrasts/our_qwen_vs_template/total/ci95|ci4}}. In A, with the same model revision and prompt, the gain is a third as large and may be zero. The two controls are equal, so the difference lies in the generated text. The package does not ship that text, and we have not isolated the reason. One candidate is number precision: the course runtime uses bfloat16 on a GPU, as in our run, and float32 on a CPU. One generation run is weak evidence for a method of this kind.
+**Does it help?** Pair B uses the text we generated for homework 3, before the package existed. Here the paraphrase helps {{g:contrasts/our_qwen_vs_original/total/better}} customers and hurts {{g:contrasts/our_qwen_vs_original/total/worse}}. It also beats a literal “Field: value” template on exactly the cards Qwen changed, by {{g:contrasts/our_qwen_vs_template/total/mean_diff|+.4f}} {{g:contrasts/our_qwen_vs_template/total/ci95|ci4}}. In A, with the same model revision and prompt, the gain is a third as large and may be zero. The two controls are equal, so the difference lies in the generated text. We therefore generated the paraphrases seven more times.
 
 **Through which purchases?** In B the repeat part grows by {{g:contrasts/our_qwen_vs_original/repeat_part/mean_diff|+.4f}} {{g:contrasts/our_qwen_vs_original/repeat_part/ci95|ci4}}. The part earned by new assets changes by {{g:contrasts/our_qwen_vs_original/new_part/mean_diff|+.4f}} {{g:contrasts/our_qwen_vs_original/new_part/ci95|ci4}}. Two controls speak against meaning as the cause. Paraphrases shuffled within each category beat the correct assignment by {{derived:permuted_gain|.4f}} {{derived:permuted_ci|ci4}}. A second view that holds only the asset’s own ISIN reaches {{g:our_card_arms/card_isin_identity/ndcg_at_10|.6f}}. Our explanation is that both make a card less similar to its neighbours, so the customer’s own past assets move up.
 
-## 3. Does it hold on other dates?
+## 3. Is the gain stable?
 
-Before the package was released we ran pair B on twelve other monthly cutoffs with a 30-day window and every customer who had bought something before. Customers who buy nothing in the window score zero, so the values are lower than in section 2. None of these windows overlaps the official one.
+**Across generation runs.** We fixed the rule first ([379a16f](https://github.com/ak1232320/rec-sys-hw1/commit/379a16f)): report every run, and claim that a paraphrase helps only if all eight gains are positive on both customer sets. Model revision and prompts are the same in all runs.
+
+{{table:runs}}
+
+The rule is not met. On the official list {{gr:summary/official/positive}} of 8 gains are positive and {{derived:runs_clear}} intervals exclude zero. On the validation months of section 4 all {{gr:summary/validation/positive}} are positive, with a median of {{gr:summary/validation/median|+.4f}}. The text behind pair B, greedy decoding in bfloat16, is the best of the eight on both sets. Greedy decoding in float32 or float16 gives about {{gr:runs/greedy_float32/official/mean_diff|+.4f}}, close to the course’s {{g:contrasts/course_qwen_vs_original/total/mean_diff|+.4f}}. So a change of number format alone cuts the gain by more than half, and pair B by itself would have overstated the effect.
+
+**Across dates.** Before the package was released we ran pair B on twelve other monthly cutoffs with a 30-day window and every customer who had bought something before. Customers who buy nothing in the window score zero, so the values are lower than in section 2. None of these windows overlaps the official one.
 
 | Cutoffs | Customer-windows | Original card | Original + Qwen | Paired difference (interval) |
 |---|---:|---:|---:|---|
 | Six dates, Nov 2021 – Nov 2022 | {{a:user_windows|,d}} | {{a:ndcg/full_raw|.6f}} | {{a:ndcg/full_para|.6f}} | {{a:contrasts/generated_card/delta|+.6f}} {{a:contrasts/generated_card/ci97.5|interval}} |
 | Six follow-up dates, May 2021 – Jul 2022 | {{f:user_windows|,d}} | {{f:ndcg/raw|.6f}} | {{f:ndcg/qwen|.6f}} | {{f:contrasts/qwen_vs_raw/delta|+.6f}} {{f:contrasts/qwen_vs_raw/ci95|interval}} |
 
-The paraphrase wins on all {{derived:dates_better}} dates. The first interval is 97.5% because that study had two primary comparisons. The pattern behind the gain repeats as well: in the follow-up, past assets bring {{derived:repeat_share|.0%}} of it, shuffled text scores {{f:ndcg/shuffled|.6f}} and the ISIN view {{f:ndcg/identity|.6f}}.
+The paraphrase wins on all {{derived:dates_better}} dates. These runs use the same bfloat16 text as pair B, so they show stability over time and not over generations. The first interval is 97.5% because that study had two primary comparisons. The pattern behind the gain repeats as well: in the follow-up, past assets bring {{derived:repeat_share|.0%}} of it, shuffled text scores {{f:ndcg/shuffled|.6f}} and the ISIN view {{f:ndcg/identity|.6f}}.
 
 **One purchase that the paraphrase lost.** In November 2022 a customer bought TERNA ENERGY S.A. (CR), ISIN GRS496003005. Its card says market **XATH**, sector **Utilities**, industry **Utilities - Renewable**. Qwen wrote:
 
@@ -55,7 +61,7 @@ The customer’s own trades matter most, then the behaviour of other customers. 
 
 **Two other uses of an LLM.** Starchenko fine-tuned Qwen3-8B to answer “will the customer buy this asset again?” and gave the probability of “Yes” to his regression. On six 30-day test dates this added {{mark:paired_labelled/lr_tune_llm8_e5ft-lr_tune_e5ft/mean_diff|+.4f}} {{mark:paired_labelled/lr_tune_llm8_e5ft-lr_tune_e5ft/ci95|ci4}} over the same regression, on {{dev:labelled_user_windows|,d}} customer-windows with a purchase. One of those windows starts on 1 September 2021, so this is a homework result and not an independent test for the official list. Patrushev let Qwen3-1.7B choose assets for the free slots from 20 fixed candidates. On the FKN example package, showing it the customer’s history instead of hiding it changed nDCG by {{kp:paired_vs/R_llm-R_llm_blind/mean_diff|+.4f}} {{kp:paired_vs/R_llm-R_llm_blind/ci95|ci4}}.
 
-**Conclusion.** Paraphrased cards can lift a recommender that sees only text, mostly through assets the customer already bought, and the size of the lift differs between generation runs. We would not add them to a system that uses purchase history. The LLM signal we would test next is the fine-tuned purchase score, inside this ranker and on the same seven months.
+**Conclusion.** We did not show that a Qwen paraphrase reliably helps. In a recommender that sees only text the gain is small and changes with the generation run. Where we traced it, it came from assets the customer already bought. In a ranker that uses purchase history it is not measurable, so we would not deploy it. The LLM signal we would test next is the fine-tuned purchase score, inside this ranker and on the same seven months.
 
 <div class="break"></div>
 
@@ -72,6 +78,7 @@ The customer’s own trades matter most, then the behaviour of other customers. 
 | Result | Command | Predictions | Scores |
 |---|---|---|---|
 | Section 2 | <code>src/card_pair.py</code> | <code>outputs/predictions_card_arms.csv</code> | <code>outputs/card_pair.json</code> |
+| Section 3, runs | <code>src/generation_runs.py</code> | <code>kaggle/output/</code> (texts) | <code>outputs/generation_runs.json</code> |
 | Section 4, validation | <code>src/ranker.py select</code> | <code>outputs/selection_per_customer.csv</code> | <code>outputs/selection.json</code> |
 | **Submitted file** | <code>src/ranker.py predict</code>, <code>src/evaluate.py</code> | **<code>outputs/predictions.csv</code>** | <code>outputs/evaluator_output.json</code> |
 
