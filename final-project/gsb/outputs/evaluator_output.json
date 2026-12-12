@@ -1,0 +1,15 @@
+{
+  "method": "team4_ranker",
+  "protocol_sha256": "6bd2b7ef52c4e213f82537c73247e8d920ffcaa8430bff7153015ec23ea764a9",
+  "predictions_sha256": "446cb144e419735e379297e41dd6e9ccf68639c127c2c3335bb6750d8d11d8a2",
+  "excluded_rows": {
+    "reconstructed_initial_position_rows": 38019
+  },
+  "metrics": {
+    "users": 433,
+    "nonempty_truth_users": 433,
+    "empty_truth_users": 0,
+    "ndcg_at_10": 0.5493206519921444,
+    "ndcg_at_10_nonempty": 0.5493206519921444
+  }
+}

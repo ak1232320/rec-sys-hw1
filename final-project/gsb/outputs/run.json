@@ -1,0 +1,36 @@
+{
+  "method": "team4_ranker",
+  "chosen_in_selection": "binary",
+  "package": "FAR_Trans_GSB_Final_433_v2",
+  "users": 433,
+  "rows": 4330,
+  "training_cohorts": [
+    "2020-02-01",
+    "2020-03-01",
+    "2020-04-01",
+    "2020-05-01",
+    "2020-06-01",
+    "2020-07-01",
+    "2020-08-01",
+    "2020-09-01",
+    "2020-10-01",
+    "2020-11-01",
+    "2020-12-01",
+    "2021-01-01",
+    "2021-02-01",
+    "2021-03-01",
+    "2021-04-01",
+    "2021-05-01",
+    "2021-06-01",
+    "2021-07-01"
+  ],
+  "training_customer_months": 9703,
+  "candidates_per_user_mean": 66.13163972286374,
+  "users_without_past_assets": 0,
+  "predictions_sha256": "446cb144e419735e379297e41dd6e9ccf68639c127c2c3335bb6750d8d11d8a2",
+  "code_sha256": {
+    "gsb_data.py": "5c8b137b924681c4bdc56e19cc0c9368abcc8484157f1b6c6e4e85cb41ce9a56",
+    "ranker.py": "b9068811edf03bd8e64c0e22c832a2ea12ed79dd750f7dae1d5ac5aa296ab86f"
+  },
+  "seconds_total_cpu": 52.2
+}

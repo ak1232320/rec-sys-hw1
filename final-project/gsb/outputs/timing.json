@@ -1,0 +1,12 @@
+{
+  "seconds": {
+    "training_once": 50.84,
+    "load_data": 3.18,
+    "features": 1.23,
+    "score_and_rank": 0.39,
+    "recommendation_generation": 4.8
+  },
+  "customers": 433,
+  "machine": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "note": "CPU only; cached mE5 vectors (736 texts, computed once on a Kaggle T4 in HW2) are read from disk"
+}

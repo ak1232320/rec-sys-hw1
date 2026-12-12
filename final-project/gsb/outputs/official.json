@@ -1,0 +1,150 @@
+{
+  "final_method": "team4_ranker",
+  "predictions_sha256": "446cb144e419735e379297e41dd6e9ccf68639c127c2c3335bb6750d8d11d8a2",
+  "code_sha256": {
+    "gsb_data.py": "5c8b137b924681c4bdc56e19cc0c9368abcc8484157f1b6c6e4e85cb41ce9a56",
+    "ranker.py": "b9068811edf03bd8e64c0e22c832a2ea12ed79dd750f7dae1d5ac5aa296ab86f"
+  },
+  "evaluate_sha256": "bb0cea15fbc73fb7dfb38b10bde4e2091f7d5249d8cf7ecdb0739214c27ae14a",
+  "baseline_predictions_sha256": "1cd86dc8407a71fbea4d4f85a1853a8350fa72e60dd748eaac805af0cfa86814",
+  "methods": {
+    "popularity": {
+      "ndcg_at_10": 0.21638089490466908,
+      "repeat_part": 0.18816702731430723,
+      "hits_per_customer": 1.3533487297921478
+    },
+    "cbf": {
+      "ndcg_at_10": 0.19189156453440592,
+      "repeat_part": 0.17386296381815994,
+      "hits_per_customer": 1.0346420323325636
+    },
+    "latest_buy": {
+      "ndcg_at_10": 0.5017324973355878,
+      "repeat_part": 0.4942639249496868,
+      "hits_per_customer": 2.74364896073903
+    },
+    "latest_buy_or_sell": {
+      "ndcg_at_10": 0.4875304836369749,
+      "repeat_part": 0.4757814841467447,
+      "hits_per_customer": 2.7020785219399537
+    },
+    "original_text_cbf": {
+      "ndcg_at_10": 0.34986846531765775,
+      "repeat_part": 0.33654741773526853,
+      "hits_per_customer": 1.861431870669746
+    },
+    "llmrec_encoder": {
+      "ndcg_at_10": 0.3536965659266998,
+      "repeat_part": 0.3407992661072346,
+      "hits_per_customer": 1.879907621247113
+    },
+    "lr_prefix_e5_fill": {
+      "ndcg_at_10": 0.5251516438511825,
+      "repeat_part": 0.5148087417507531,
+      "hits_per_customer": 2.8452655889145495
+    },
+    "team4_ranker": {
+      "ndcg_at_10": 0.5493206519921443,
+      "repeat_part": 0.5279577220762357,
+      "hits_per_customer": 2.967667436489607
+    }
+  },
+  "contrasts": {
+    "team4_ranker-latest_buy": {
+      "total": {
+        "mean_diff": 0.04758815465655662,
+        "ci95": [
+          0.03474373369655454,
+          0.06103693860652792
+        ],
+        "better": 238,
+        "worse": 130,
+        "equal": 65
+      },
+      "repeat_part": {
+        "mean_diff": 0.03369379712654897,
+        "ci95": [
+          0.02180738050428659,
+          0.045781873626262536
+        ],
+        "better": 209,
+        "worse": 127,
+        "equal": 97
+      },
+      "new_part": {
+        "mean_diff": 0.013894357530007652,
+        "ci95": [
+          0.00851824619560122,
+          0.019989989321707122
+        ],
+        "better": 42,
+        "worse": 6,
+        "equal": 385
+      }
+    },
+    "team4_ranker-lr_prefix_e5_fill": {
+      "total": {
+        "mean_diff": 0.02416900814096188,
+        "ci95": [
+          0.013181635468934551,
+          0.035326019536142936
+        ],
+        "better": 204,
+        "worse": 143,
+        "equal": 86
+      },
+      "repeat_part": {
+        "mean_diff": 0.013148980325482677,
+        "ci95": [
+          0.0033685393508108854,
+          0.02318679033914961
+        ],
+        "better": 172,
+        "worse": 140,
+        "equal": 121
+      },
+      "new_part": {
+        "mean_diff": 0.011020027815479207,
+        "ci95": [
+          0.005694516397744604,
+          0.01727154432791684
+        ],
+        "better": 38,
+        "worse": 14,
+        "equal": 381
+      }
+    },
+    "team4_ranker-llmrec_encoder": {
+      "total": {
+        "mean_diff": 0.1956240860654446,
+        "ci95": [
+          0.17716246943777555,
+          0.2139874766290506
+        ],
+        "better": 346,
+        "worse": 52,
+        "equal": 35
+      },
+      "repeat_part": {
+        "mean_diff": 0.1871584559690011,
+        "ci95": [
+          0.1690805536982574,
+          0.2051859191403156
+        ],
+        "better": 326,
+        "worse": 44,
+        "equal": 63
+      },
+      "new_part": {
+        "mean_diff": 0.008465630096443508,
+        "ci95": [
+          0.0022975390968336144,
+          0.015387301096841085
+        ],
+        "better": 39,
+        "worse": 28,
+        "equal": 366
+      }
+    }
+  }
+}

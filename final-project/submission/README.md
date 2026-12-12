@@ -1,57 +1,69 @@
 # GSB final project — Team 4 (“name”)
 
-Members: A. Kosychev, K. Patrushev and M. Starchenko. Our GSB paper tests whether a Qwen3-1.7B asset-card paraphrase improves a fixed TF-IDF retriever across twelve evaluation dates. The FKN example package provides a separate reproducibility check for the team's repeat-purchase regression and mE5 fill.
+Members: A. Kosychev, K. Patrushev and M. Starchenko. Official package: `FAR_Trans_GSB_Final_433_v2` (433 customers,
+cutoff 2021-09-01, 60 days).
 
 | Deliverable | File |
 |---|---|
-| Short paper for submission | [team_paper.pdf](paper/team_paper.pdf) · [Source](paper/paper.md) |
-| Defence | [Editable slides](slides/defence_v2/team4_defence.pptx) · [Presentation PDF](slides/defence_v2/team4_defence.pdf) |
-| FKN example predictions | [predictions.csv](outputs/FAR_Trans_FKN_Final/predictions.csv) — one method, `lr_prefix_e5_fill`, 5,000 rows |
-| Evaluator output for this CSV | [evaluator_output_predictions_csv.json](outputs/FAR_Trans_FKN_Final/evaluator_output_predictions_csv.json) · nDCG@10 0.0678198043 across 500 FKN users |
-| All scores, checks, settings, timings | `outputs/<package>/team_metrics.json`; development evidence `outputs/dev_summary.json` |
-| Twelve-window card study and error analysis | [Study report, protocols, outputs and commands](../llm-fill-study/README.md) |
+| Short paper | [team_paper.pdf](paper/team_paper.pdf) · [source](paper/paper.md) |
+| Predictions | [predictions.csv](../gsb/outputs/predictions.csv): one method, `team4_ranker`, 433 × 10 rows |
+| Evaluator output for this CSV | [evaluator_output.json](../gsb/outputs/evaluator_output.json) |
+| Code and protocol of the official runs | [final-project/gsb](../gsb): [protocol.md](../gsb/protocol.md), `src/`, `tests/`, `outputs/` |
+| Evidence on twelve other dates | [final-project/llm-fill-study](../llm-fill-study/README.md) |
 
-## Final method: `lr_prefix_e5_fill`
+## What is compared (C1)
 
-1. **Prefix** — the user's past bought eligible assets, ordered by Starchenko's logistic regression (LR);
-   the first min(10, number of past assets) enter the list. The LR is his Session 1 model, imported unchanged
-   from `hw-module-2-1/experiments/starchenko/` (`pilot_gate.fit_lr`, `pilot_prefix_lr.build`), trained on
-   six windows with cutoffs 2019-03-01 … 2020-06-01 (labels end by 2020-07-01); features at the cutoff
-   follow his `lr_control.py` (branch `starchenko/session2-prefix-rerank`, commit `bb64f11`).
-2. **Fill** — the free slots take the eligible assets not in the prefix with the highest
-   `cos(profile, v) + 0.03 · log(1 + buyers)`: `v` = frozen `intfloat/multilingual-e5-base` vectors
-   (revision `835193815a3936a24a0ee7dc9e3d48c1fbb19c55`, float32, "query: " prefix, mean pooling) of the as-of
-   text `name | category | subcategory | sector | industry | market`; profile = buy-count-weighted sum of the
-   user's vectors; buyers = distinct earlier buyers (starter popularity). λ = 0.03 was chosen in HW3 on
-   development labels that end before 2021-04-01 (`hw-module-2-3/outputs/main/main_metrics.json`).
-   Ties: popularity rank, then ISIN.
+Question: does adding a Qwen3-1.7B paraphrase to an asset card improve a fixed TF-IDF recommender? The two rows of each
+pair use the same customers, catalogue, profile and ranking. Only the second text view of the card changes.
 
-**Configuration** is fixed in code (no flags besides `--package`). **Fallback policy:** no text is
-generated, so there are no invalid outputs; a user with no usable history vector would get the
-popularity fill and is counted (0 on the FKN package). **Training** (LR, once, ~11 s on a laptop CPU) is
-reported separately from **recommendation generation** (~6 s for all five arms and 500 users, of which
-~5.7 s data loading). **Preprocessing/caching:** the mE5 vectors were computed once on a Kaggle T4 in HW2
-(1.8 s for 736 texts) and are stored in `hw-module-2-2/kaggle/output/`; no model runs at prediction time.
+| Pair | Control | Treatment |
+|---|---|---|
+| A, course text | `original_text_cbf` (package reference) | `llmrec_encoder` (package reference) |
+| B, our text | `card_original` | `card_qwen` |
+
+Extra controls for B: a literal template on exactly the cards Qwen changed, paraphrases shuffled within a category, and a
+view that holds only the asset's ISIN. Scores, intervals and the repeat/new split are in
+[card_pair.json](../gsb/outputs/card_pair.json). The exact lists are in
+[predictions_card_arms.csv](../gsb/outputs/predictions_card_arms.csv).
+
+## The submitted method
+
+LightGBM ranks the assets a customer bought before together with the assets popular at the cutoff. Features: the customer's
+own trades in the asset, recent purchases by other customers, co-purchases, prices before the cutoff, frozen mE5 card
+similarity, customer profile. No generated text is used. It was trained and selected on earlier monthly cohorts that follow
+the package's own customer rule; all their labels end on 2021-08-29. The candidates and the decision rule were fixed in
+[protocol.md](../gsb/protocol.md) before the official run.
+
+**Fallback policy.** Every customer gets at least 50 popular candidates, so ten assets are always available. The counts of
+customers without past purchases and of candidates are in [run.json](../gsb/outputs/run.json).
 
 ## Reproduce
 
-Python 3.12 and numpy 2.3 (CPU). Data: `FAR-Trans.zip` from https://researchdata.gla.ac.uk/1658/, extracted
-to `hw-module-2-1/data_raw/FAR-Trans/` (the run checks the SHA-256 values in the package's `protocol.json`).
-From the repository root:
+Python 3.12; numpy 2.3, pandas 2.3, scikit-learn 1.8, LightGBM 4.6 (CPU). FAR-Trans CSVs in `hw-module-2-1/data_raw/FAR-Trans/`,
+the package in `FAR_Trans_GSB_Final_433_v2/`. From the repository root:
 
 ```bash
-python final-project/submission/src/team_pipeline.py --package /path/to/FAR_Trans_<cohort>_Final
-python final-project/submission/src/collect_dev.py          # development evidence of all three members
-python -B final-project/submission/paper/build_paper.py     # current PDF (needs markdown, playwright and Chrome)
-# check the file independently, from the package folder:
+PKG=FAR_Trans_GSB_Final_433_v2
+python -B final-project/gsb/src/gsb_data.py $PKG                  # the cohort rule returns the 433 official IDs
+python -B final-project/gsb/src/card_pair.py --package $PKG       # section 2 of the paper
+python -B final-project/gsb/src/ranker.py select                  # validation on past months, about 40 min
+python -B final-project/gsb/src/ranker.py predict --package $PKG  # writes predictions.csv
+python -B final-project/gsb/src/evaluate.py --package $PKG        # package evaluator and paired comparisons
+python -B final-project/gsb/tests/test_gsb.py
+python -B final-project/submission/paper/build_paper.py           # the PDF (markdown, playwright, Chrome)
+```
+
+Check the file independently, from the package folder:
+
+```bash
 python fkn_final_evaluate.py --data-dir /path/to/FAR-Trans --predictions /path/to/predictions.csv
 ```
 
-To rebuild the paper, include the local `final-project/llm-fill-study` directory and its results. The builder checks the source and protocol hashes for the three study runs and the evaluator hash for the FKN CSV. It reads Mark's metrics from Git object `8be3b4800d94459e22264b018744dcd17dffdae0` (fetch `origin starchenko/final-llm-fill` if needed). The earlier discussion PDF has the filename `team_paper_v1.pdf`.
+Language models ran once, before these commands: Qwen3-1.7B paraphrases (`hw-module-2-3/kaggle/`) and mE5 vectors
+(`hw-module-2-2/kaggle/`), both on Kaggle. Their outputs are cached in the repository.
 
-`team_pipeline.py` stops unless: the dataset and user-list checksums match the package; the LR integration
-reproduces Starchenko's HW2 value on the 100 teaching users exactly (0.034270535542113255); every past-asset
-list starts with the `latest_buy` prefix; the prefix and fill effects add up per user; and the package
-evaluator scores `predictions.csv` and every arm exactly as computed. The supporting runs are in
-`final-project/kosychev/` (four baselines, supplied Encoder, all fill arms on the package) and in the
-members' HW3 folders and branches listed in the paper.
+## Earlier version
+
+`src/team_pipeline.py` and `outputs/FAR_Trans_FKN_Final/` hold the method of 9 December (`lr_prefix_e5_fill`: Starchenko's
+repeat-purchase regression with Kosychev's mE5 fill) and its run on the FKN example package. It is the baseline the
+submitted ranker had to beat.
