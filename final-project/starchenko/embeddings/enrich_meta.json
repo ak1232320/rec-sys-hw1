@@ -1,0 +1,33 @@
+{
+ "model": {
+  "repo": "Qwen/Qwen3-32B-AWQ",
+  "revision": "0499c3ac83fdef8810b907a23894ba91e95eddd8",
+  "seconds": 1628.1
+ },
+ "settings": {
+  "temperature": 0.0,
+  "max_tokens": 160,
+  "seed": 0,
+  "max_model_len": 2048,
+  "gpu_memory_utilization": 0.75,
+  "enable_thinking": false
+ },
+ "instruction": "You help build an offline recommender of financial assets on historical data from 2018 to 2022.\nBelow are the fields of one asset (name | category | subcategory | sector | industry | market), as a bank stores them; some fields may be missing.\nWrite one short factual description of this asset in English, at most 50 words: who the issuer or company is and its main business, its industry and country, and for funds and bonds the fund family or issuer group and the asset class.\nDescribe only the stable identity of the issuer. Do not mention prices, returns, ratings, news, events, mergers, renamings or any dates. If you do not recognise the issuer, describe only what the fields say, without guessing.\nOutput only the description.\nAsset: ",
+ "texts": 736,
+ "model_load_seconds": 136.2,
+ "generation_seconds": 69.2,
+ "output_tokens_total": 35346,
+ "finish_reasons": {
+  "stop": 736
+ },
+ "versions": {
+  "vllm": "0.19.1",
+  "torch": "2.10.0+cu128",
+  "transformers": "5.20.2",
+  "python": "3.10.12"
+ },
+ "hardware": {
+  "nvidia_smi": "NVIDIA A100-SXM4-80GB, 580.196.07",
+  "device": "NVIDIA A100-SXM4-80GB MIG 3g.40gb"
+ }
+}

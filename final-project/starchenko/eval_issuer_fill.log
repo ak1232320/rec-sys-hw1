@@ -1,0 +1,24 @@
+﻿2020-09-01 7125 1131 {'llm': 529, 'name': 728} {'llm': 221, 'name': 358}
+2020-12-01 7790 1633 {'llm': 534, 'name': 739} {'llm': 222, 'name': 361}
+2021-03-01 8293 1699 {'llm': 546, 'name': 753} {'llm': 224, 'name': 364}
+2021-06-01 10404 1178 {'llm': 555, 'name': 763} {'llm': 226, 'name': 366}
+2021-09-01 11894 1316 {'llm': 569, 'name': 781} {'llm': 230, 'name': 370}
+2021-12-01 13258 966 {'llm': 570, 'name': 782} {'llm': 231, 'name': 371}
+2022-03-01 14156 1961 {'llm': 574, 'name': 787} {'llm': 232, 'name': 372}
+2022-06-01 14475 1268 {'llm': 576, 'name': 791} {'llm': 232, 'name': 372}
+2022-09-01 14926 1011 {'llm': 582, 'name': 798} {'llm': 236, 'name': 375}
+gamma*: {'llm': 0.0, 'name': 0.005}
+  pop_fill           test all-warm 0.05365 (+0.00%)  labelled 0.5527  with-new 0.2453
+  e5_blend           test all-warm 0.05430 (+1.21%)  labelled 0.5591  with-new 0.2619
+  e5+llm_group       test all-warm 0.05430 (+1.21%)  labelled 0.5591  with-new 0.2619
+  e5+name_group      test all-warm 0.05429 (+1.19%)  labelled 0.5590  with-new 0.2617
+  e5+llm_group-e5_blend        +0.0000 [+0.0000, +0.0000]  better 0 worse 0
+  e5+name_group-e5_blend       -0.0001 [-0.0003, +0.0001]  better 14 worse 25
+  e5+llm_group-e5+name_group   +0.0001 [-0.0001, +0.0003]  better 25 worse 14
+  e5_blend-pop_fill            +0.0064 [+0.0051, +0.0077]  better 424 worse 154
+  e5+llm_group-pop_fill        +0.0064 [+0.0051, +0.0077]  better 424 worse 154
+  lr_prefix+pop_fill             0.05436 (+1.33%)
+  lr_prefix+e5_blend             0.05501 (+2.53%)
+  lr_prefix+e5+llm_group         0.05501 (+2.53%)
+  lr_prefix+e5+name_group        0.05500 (+2.52%)
+done in 220.2 s

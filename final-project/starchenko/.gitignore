@@ -1,0 +1,4 @@
+__pycache__/
+# embedding matrices (30 MB) are rebuilt by server/embed.py; models, revisions and input-text
+# hashes are in embeddings/manifest.json
+embeddings/*.npy
