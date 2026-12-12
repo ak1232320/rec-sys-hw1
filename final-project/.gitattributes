@@ -5,3 +5,7 @@
 llm-fill-study/*.py text eol=lf
 llm-fill-study/*protocol.md text eol=lf
 llm-fill-study/card_controls.md text eol=lf
+
+# GSB run: selection.json and run.json store SHA-256 of the code; predictions.csv is hashed by the evaluator.
+gsb/src/*.py text eol=lf
+gsb/*.md text eol=lf
