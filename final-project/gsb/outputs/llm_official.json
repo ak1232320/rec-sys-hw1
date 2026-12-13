@@ -1,0 +1,256 @@
+{
+  "final_method": "team4_ranker_qwen",
+  "predictions_sha256": "37bc9424d40e2706b975380b835bc488882705e6aeda1e908c1ed545cd6ed2c9",
+  "evaluator_sha256": "f1d0db35c230da6630ed66a3005d1c8efd47f5bc0c5c2a2b41cbace205f76e1e",
+  "code_sha256": {
+    "gsb_data.py": "5c8b137b924681c4bdc56e19cc0c9368abcc8484157f1b6c6e4e85cb41ce9a56",
+    "ranker.py": "b9068811edf03bd8e64c0e22c832a2ea12ed79dd750f7dae1d5ac5aa296ab86f",
+    "llm_select.py": "8c9b622531382877e712b6e121ffc97aa8bfb359a78dd46173b2a32f4d98533a"
+  },
+  "methods": {
+    "popularity": {
+      "ndcg_at_10": 0.21638089490466908,
+      "repeat_part": 0.18816702731430723,
+      "hits_per_customer": 1.3533487297921478
+    },
+    "cbf": {
+      "ndcg_at_10": 0.19189156453440592,
+      "repeat_part": 0.17386296381815994,
+      "hits_per_customer": 1.0346420323325636
+    },
+    "latest_buy": {
+      "ndcg_at_10": 0.5017324973355878,
+      "repeat_part": 0.4942639249496868,
+      "hits_per_customer": 2.74364896073903
+    },
+    "latest_buy_or_sell": {
+      "ndcg_at_10": 0.4875304836369749,
+      "repeat_part": 0.4757814841467447,
+      "hits_per_customer": 2.7020785219399537
+    },
+    "original_text_cbf": {
+      "ndcg_at_10": 0.34986846531765775,
+      "repeat_part": 0.33654741773526853,
+      "hits_per_customer": 1.861431870669746
+    },
+    "llmrec_encoder": {
+      "ndcg_at_10": 0.3536965659266998,
+      "repeat_part": 0.3407992661072346,
+      "hits_per_customer": 1.879907621247113
+    },
+    "lr_prefix_e5_fill": {
+      "ndcg_at_10": 0.5251516438511825,
+      "repeat_part": 0.5148087417507531,
+      "hits_per_customer": 2.8452655889145495
+    },
+    "team4_ranker": {
+      "ndcg_at_10": 0.5493206519921443,
+      "repeat_part": 0.5279577220762357,
+      "hits_per_customer": 2.967667436489607
+    },
+    "team4_ranker_qwen": {
+      "ndcg_at_10": 0.5458426236336342,
+      "repeat_part": 0.5247291155221127,
+      "hits_per_customer": 2.933025404157044
+    },
+    "team4_ranker_original_card": {
+      "ndcg_at_10": 0.5485340496545597,
+      "repeat_part": 0.5266318395365226,
+      "hits_per_customer": 2.951501154734411
+    }
+  },
+  "contrasts": {
+    "team4_ranker_qwen-team4_ranker": {
+      "total": {
+        "mean_diff": -0.003478028358510237,
+        "ci95": [
+          -0.0074896452017509454,
+          0.0005253429164963761
+        ],
+        "better": 86,
+        "worse": 101,
+        "equal": 246
+      },
+      "repeat_part": {
+        "mean_diff": -0.0032286065541230935,
+        "ci95": [
+          -0.006812153915228301,
+          0.00025261246000413194
+        ],
+        "better": 74,
+        "worse": 87,
+        "equal": 272
+      },
+      "new_part": {
+        "mean_diff": -0.00024942180438714364,
+        "ci95": [
+          -0.0022553111527695425,
+          0.001775776015764435
+        ],
+        "better": 14,
+        "worse": 16,
+        "equal": 403
+      }
+    },
+    "team4_ranker_qwen-team4_ranker_original_card": {
+      "total": {
+        "mean_diff": -0.0026914260209255545,
+        "ci95": [
+          -0.00656279907928531,
+          0.00108007388667935
+        ],
+        "better": 70,
+        "worse": 88,
+        "equal": 275
+      },
+      "repeat_part": {
+        "mean_diff": -0.001902724014409919,
+        "ci95": [
+          -0.005447516527991997,
+          0.0015583332642897377
+        ],
+        "better": 63,
+        "worse": 72,
+        "equal": 298
+      },
+      "new_part": {
+        "mean_diff": -0.0007887020065156354,
+        "ci95": [
+          -0.0024253871739996617,
+          0.0007990553123811925
+        ],
+        "better": 8,
+        "worse": 17,
+        "equal": 408
+      }
+    },
+    "team4_ranker_original_card-team4_ranker": {
+      "total": {
+        "mean_diff": -0.0007866023375846828,
+        "ci95": [
+          -0.004461514340161628,
+          0.003004711475044764
+        ],
+        "better": 89,
+        "worse": 82,
+        "equal": 262
+      },
+      "repeat_part": {
+        "mean_diff": -0.0013258825397131741,
+        "ci95": [
+          -0.004726690435492013,
+          0.0020916425478468234
+        ],
+        "better": 76,
+        "worse": 73,
+        "equal": 284
+      },
+      "new_part": {
+        "mean_diff": 0.0005392802021284918,
+        "ci95": [
+          -0.0009404947546329923,
+          0.0020970147154472864
+        ],
+        "better": 17,
+        "worse": 11,
+        "equal": 405
+      }
+    },
+    "team4_ranker_qwen-lr_prefix_e5_fill": {
+      "total": {
+        "mean_diff": 0.020690979782451643,
+        "ci95": [
+          0.010047185983490732,
+          0.031703331763240014
+        ],
+        "better": 194,
+        "worse": 147,
+        "equal": 92
+      },
+      "repeat_part": {
+        "mean_diff": 0.009920373771359582,
+        "ci95": [
+          0.0004688515838645604,
+          0.019800315008899998
+        ],
+        "better": 165,
+        "worse": 144,
+        "equal": 124
+      },
+      "new_part": {
+        "mean_diff": 0.010770606011092063,
+        "ci95": [
+          0.00548215254876974,
+          0.01678701263580071
+        ],
+        "better": 38,
+        "worse": 15,
+        "equal": 380
+      }
+    },
+    "team4_ranker_qwen-latest_buy": {
+      "total": {
+        "mean_diff": 0.044110126298046386,
+        "ci95": [
+          0.03133904797641775,
+          0.05731971309007881
+        ],
+        "better": 235,
+        "worse": 129,
+        "equal": 69
+      },
+      "repeat_part": {
+        "mean_diff": 0.030465190572425877,
+        "ci95": [
+          0.018628232599021483,
+          0.042448074811059805
+        ],
+        "better": 206,
+        "worse": 127,
+        "equal": 100
+      },
+      "new_part": {
+        "mean_diff": 0.01364493572562051,
+        "ci95": [
+          0.0083591737457914,
+          0.019624176621178355
+        ],
+        "better": 39,
+        "worse": 8,
+        "equal": 386
+      }
+    },
+    "team4_ranker_qwen-llmrec_encoder": {
+      "total": {
+        "mean_diff": 0.19214605770693435,
+        "ci95": [
+          0.17373520216632488,
+          0.21063829236884268
+        ],
+        "better": 345,
+        "worse": 54,
+        "equal": 34
+      },
+      "repeat_part": {
+        "mean_diff": 0.183929849414878,
+        "ci95": [
+          0.16614584308784439,
+          0.201939067076802
+        ],
+        "better": 329,
+        "worse": 44,
+        "equal": 60
+      },
+      "new_part": {
+        "mean_diff": 0.008216208292056364,
+        "ci95": [
+          0.0020831587374160673,
+          0.014995882391573933
+        ],
+        "better": 37,
+        "worse": 31,
+        "equal": 365
+      }
+    }
+  }
+}

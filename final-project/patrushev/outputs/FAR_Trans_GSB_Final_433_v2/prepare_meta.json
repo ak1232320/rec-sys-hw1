@@ -1,0 +1,24 @@
+{
+  "package": "FAR_Trans_GSB_Final_433_v2",
+  "protocol": {
+    "cutoff": "2021-09-01",
+    "end_exclusive": "2021-10-31",
+    "horizon_days": 60,
+    "users": 433,
+    "eligible_assets": 785,
+    "nonempty_truth": 433
+  },
+  "protocol_json_sha256": "6bd2b7ef52c4e213f82537c73247e8d920ffcaa8430bff7153015ec23ea764a9",
+  "prompt_window_days": 60,
+  "lambda": {
+    "llm": 0.75,
+    "e5": 0.03
+  },
+  "shortlist": 20,
+  "users": 433,
+  "users_with_free_slot": 126,
+  "labelled_users": 433,
+  "labelled_users_with_new_asset": 316,
+  "prompts_per_arm": 126,
+  "preparation_seconds": 3.1
+}

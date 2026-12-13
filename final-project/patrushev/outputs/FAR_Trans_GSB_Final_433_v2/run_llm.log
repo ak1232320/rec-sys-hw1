@@ -1,0 +1,17 @@
+R_llm: 32/126 in 17 s
+R_llm: 64/126 in 36 s
+R_llm: 96/126 in 57 s
+R_llm: 126/126 in 75 s
+R_e5: 32/126 in 17 s
+R_e5: 64/126 in 36 s
+R_e5: 96/126 in 57 s
+R_e5: 126/126 in 77 s
+R_pop: 32/126 in 17 s
+R_pop: 64/126 in 36 s
+R_pop: 96/126 in 56 s
+R_pop: 126/126 in 78 s
+R_llm_blind: 32/126 in 14 s
+R_llm_blind: 64/126 in 29 s
+R_llm_blind: 96/126 in 43 s
+R_llm_blind: 126/126 in 57 s
+exit 0
