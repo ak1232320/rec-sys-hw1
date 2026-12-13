@@ -1,0 +1,14 @@
+{
+  "method": "team4_ranker_qwen",
+  "seconds": {
+    "training_once": 38.12,
+    "load_data": 0.71,
+    "features": 0.19,
+    "card_similarities_from_cached_paraphrases": 1.22,
+    "score_and_rank": 0.12,
+    "recommendation_generation": 2.24
+  },
+  "customers": 433,
+  "machine": "Apple M5",
+  "note": "CPU only; Qwen3-1.7B paraphrases (736 cards, Kaggle, homework 3) and mE5 vectors are cached in the repository and read from disk; no language model runs at prediction time"
+}

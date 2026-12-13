@@ -62,6 +62,8 @@ def sources():
     for name, digest in lsel['code_sha256'].items():
         if sha(GSB / 'src' / name) != digest or lrun['code_sha256'][name] != digest or loff['code_sha256'][name] != digest:
             raise ValueError(f'{name} changed after the LLM selection or the LLM run.')
+    if read(GSB / 'outputs/llm_timing.json')['method'] != lrun['method']:
+        raise ValueError('Timing was measured for another method.')
     gate = pick['contrasts'][pick['chosen'] + '-lr_prefix_e5_fill']
     derived = dict(first_relative=change['delta'] / first['ndcg']['full_raw'],
                    repeat_share=credit['repeat_qwen_vs_raw']['delta'] / second['delta'],
@@ -74,7 +76,7 @@ def sources():
                    permuted_ci=[-x for x in card['contrasts']['our_qwen_vs_permuted']['total']['ci95'][::-1]])
     return dict(a=first, f=follow, cr=credit, b=b['additional'], mark=mark, derived=derived,
                 g=card, s=pick, e=ev, o=official, r=run, gr=runs, t=read(GSB / 'outputs/timing.json'),
-                ls=lsel, lr=lrun, le=lev, lo=loff,
+                ls=lsel, lr=lrun, le=lev, lo=loff, lt=read(GSB / 'outputs/llm_timing.json'),
                 kp=read(ROOT / 'final-project/patrushev/outputs/FAR_Trans_GSB_Final_433_v2/official_metrics.json'),
                 main=a, examples=read(STUDY / 'outputs/examples.json')['examples'],
                 dev=read(OUT / 'dev_summary.json'), gen=read(ROOT / 'hw-module-2-3/kaggle/output/manifest.json'))
