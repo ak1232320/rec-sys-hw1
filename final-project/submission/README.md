@@ -68,6 +68,7 @@ python -B final-project/gsb/src/evaluate.py --package $PKG        # package eval
 python -B final-project/gsb/src/llm_select.py select               # LLM-based variants on the same months, about 10 min
 python -B final-project/gsb/src/llm_select.py predict --package $PKG   # writes predictions_llm.csv (benchmark file)
 python -B final-project/gsb/src/llm_select.py evaluate --package $PKG  # evaluator and comparison with team4_ranker
+python -B final-project/gsb/src/llm_timing.py --package $PKG    # training and recommendation time of the benchmark file
 python -B final-project/gsb/tests/test_gsb.py
 python -B final-project/submission/paper/build_paper.py           # the PDF (markdown, playwright, Chrome)
 ```
