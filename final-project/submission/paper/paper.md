@@ -93,7 +93,7 @@ SHA-256 of the submitted CSV: <code>{{le:predictions_sha256}}</code>. On a lapto
 
 **Limits.** The data come from one bank and show what customers bought, not how well it performed. The customer list itself is chosen by future activity. Our homework used a 30-day window from 1 September 2021 as one of six test dates, and the FKN example package covers the same 60 days for other customers. General knowledge such as “mE5 fill helps” is therefore not fully blind to the official period. Qwen3 and its training data are newer than 2021, although the card prompts contain no dates or prices. All fitted weights and the choice of the submitted method use earlier labels only.
 
-**AI assistance and checks.** The team used coding assistants (Claude Code, Codex) for implementation, analysis and drafting. Automated tests confirm that features do not change when all later data are deleted. Documented human checks include Kosychev’s per-customer nDCG calculation and Patrushev’s trace of a purchase moving from shortlist position 11 to rank 2.
+**AI assistance and checks.** The team used coding assistants (Claude Code, Codex) for implementation, analysis and drafting. Automated tests confirm that features do not change when all later data are deleted. Documented human checks include Kosychev’s per-customer nDCG calculation and Patrushev’s trace of a purchase moving from shortlist position 11 to rank 2. For the submitted file Patrushev recomputed one customer (`01767AE7…`) by hand from `transactions.csv`: two of the three assets bought in the window are at ranks 5 and 7, nDCG@10 = 0.3380.
 
 ### References
 
