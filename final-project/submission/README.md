@@ -6,8 +6,9 @@ cutoff 2021-09-01, 60 days).
 | Deliverable | File |
 |---|---|
 | Short paper | [team_paper.pdf](paper/team_paper.pdf) · [source](paper/paper.md) |
-| Predictions | [predictions.csv](../gsb/outputs/predictions.csv): one method, `team4_ranker`, 433 × 10 rows |
-| Evaluator output for this CSV | [evaluator_output.json](../gsb/outputs/evaluator_output.json) |
+| **Benchmark file** (upload as `predictions.csv`) | [predictions_llm.csv](../gsb/outputs/predictions_llm.csv): one method, `team4_ranker_qwen`, 433 × 10 rows |
+| Evaluator output for this CSV | [llm_evaluator_output.json](../gsb/outputs/llm_evaluator_output.json) |
+| Non-LLM baseline, same conditions | [predictions.csv](../gsb/outputs/predictions.csv) (`team4_ranker`) · [official.json](../gsb/outputs/official.json) · comparison in [llm_official.json](../gsb/outputs/llm_official.json) |
 | Code and protocol of the official runs | [final-project/gsb](../gsb): [protocol.md](../gsb/protocol.md), `src/`, `tests/`, `outputs/` |
 | Evidence on twelve other dates | [final-project/llm-fill-study](../llm-fill-study/README.md) |
 
@@ -30,7 +31,19 @@ with the rule fixed before they were made ([generation_protocol.md](../gsb/gener
 
 ## The submitted method
 
-LightGBM ranks the assets a customer bought before together with the assets popular at the cutoff. Features: the customer's
+The course treats the use of an LLM as a design constraint: the benchmark file is the LLM-based variant that did best on
+the development months, and the strongest non-LLM method is its baseline under the same conditions
+([llm_protocol.md](../gsb/llm_protocol.md), committed before the LLM-based runs).
+
+**Benchmark file: `team4_ranker_qwen`.** The baseline ranker below plus the TF-IDF similarity of each asset card to the
+customer's purchases for the original card and for the cached Qwen3-1.7B paraphrase (homework 3, revision `70d244cc`).
+The paraphrase is computed once per card; no language model runs when the lists are made. Chosen among three losses on
+the seven validation months ([llm_selection.json](../gsb/outputs/llm_selection.json)); matched control: the same ranker
+with the original-card similarity only ([predictions_llm_control.csv](../gsb/outputs/predictions_llm_control.csv)).
+Official score 0.545843 against 0.549321 for the non-LLM baseline (difference −0.0035, 95% interval includes zero).
+Fallback: a card without a cached paraphrase keeps its original text (0 such cards on the official list).
+
+**Non-LLM baseline: `team4_ranker`.** LightGBM ranks the assets a customer bought before together with the assets popular at the cutoff. Features: the customer's
 own trades in the asset, recent purchases by other customers, co-purchases, prices before the cutoff, frozen mE5 card
 similarity, customer profile. No generated text is used. It was trained and selected on earlier monthly cohorts that follow
 the package's own customer rule; all their labels end on 2021-08-29. The candidates and the decision rule were fixed in
@@ -52,6 +65,9 @@ python -B final-project/gsb/src/generation_runs.py --package $PKG # section 3, e
 python -B final-project/gsb/src/ranker.py select                  # validation on past months, about 40 min
 python -B final-project/gsb/src/ranker.py predict --package $PKG  # writes predictions.csv
 python -B final-project/gsb/src/evaluate.py --package $PKG        # package evaluator and paired comparisons
+python -B final-project/gsb/src/llm_select.py select               # LLM-based variants on the same months, about 10 min
+python -B final-project/gsb/src/llm_select.py predict --package $PKG   # writes predictions_llm.csv (benchmark file)
+python -B final-project/gsb/src/llm_select.py evaluate --package $PKG  # evaluator and comparison with team4_ranker
 python -B final-project/gsb/tests/test_gsb.py
 python -B final-project/submission/paper/build_paper.py           # the PDF (markdown, playwright, Chrome)
 ```

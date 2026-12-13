@@ -4,9 +4,11 @@ Team: name (A. Kosychev, K. Patrushev, M. Starchenko). This folder runs my HW3 a
 (`hw-module-2-3/patrushev`, protocol fixed in commit `4bf8d34` before the HW3 test run) on an official
 evaluation package with its frozen protocol, and checks every score with the package evaluator.
 
-Current package: the FKN example `FAR_Trans_FKN_Final` (shared in the course chat as the structure for all
-cohorts; not committed, place it at `FAR_Trans_FKN_Final/FAR_Trans_FKN_Final` like Kosychev). The GSB package is
-released by 11 December 2026, 19:59 MSK; re-run the commands below with its folder.
+Packages (not committed): the official GSB package `FAR_Trans_GSB_Final_433_v2` (repository root;
+outputs in `outputs/FAR_Trans_GSB_Final_433_v2`, 126 of 433 customers have a free slot) and the FKN example
+`FAR_Trans_FKN_Final/FAR_Trans_FKN_Final` (outputs in `outputs/FAR_Trans_FKN_Final`). The commands below take either
+folder; `evaluate` reads the package's `reference_metrics` in both layouts. On GSB there is no committed list of
+Kosychev's controls, so that one check is skipped (`controls_equal_kosychev_committed_lists: null`).
 
 ## Arms
 

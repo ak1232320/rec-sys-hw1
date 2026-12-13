@@ -53,6 +53,15 @@ def sources():
     runs = read(GSB / 'outputs/generation_runs.json')
     if runs['code_sha256'] != sha(GSB / 'src/generation_runs.py') or len(runs['runs']) != 8:
         raise ValueError('Generation runs were not scored by the current code.')
+    lsel, lrun, lev, loff = [read(GSB / 'outputs' / (name + '.json')) for name in
+                             ('llm_selection', 'llm_run', 'llm_evaluator_output', 'llm_official')]
+    sub = lrun['files'][lrun['method']]
+    hashes = {sha(GSB / 'outputs' / sub['file']), sub['predictions_sha256'], lev['predictions_sha256'], loff['predictions_sha256']}
+    if len(hashes) != 1 or lev['method'] != lrun['method'] or lrun['chosen_in_selection'] != lsel['chosen']:
+        raise ValueError('LLM-based prediction file, evaluator output and LLM selection disagree.')
+    for name, digest in lsel['code_sha256'].items():
+        if sha(GSB / 'src' / name) != digest or lrun['code_sha256'][name] != digest or loff['code_sha256'][name] != digest:
+            raise ValueError(f'{name} changed after the LLM selection or the LLM run.')
     gate = pick['contrasts'][pick['chosen'] + '-lr_prefix_e5_fill']
     derived = dict(first_relative=change['delta'] / first['ndcg']['full_raw'],
                    repeat_share=credit['repeat_qwen_vs_raw']['delta'] / second['delta'],
@@ -65,7 +74,8 @@ def sources():
                    permuted_ci=[-x for x in card['contrasts']['our_qwen_vs_permuted']['total']['ci95'][::-1]])
     return dict(a=first, f=follow, cr=credit, b=b['additional'], mark=mark, derived=derived,
                 g=card, s=pick, e=ev, o=official, r=run, gr=runs, t=read(GSB / 'outputs/timing.json'),
-                kp=read(ROOT / 'final-project/patrushev/outputs/FAR_Trans_FKN_Final/official_metrics.json'),
+                ls=lsel, lr=lrun, le=lev, lo=loff,
+                kp=read(ROOT / 'final-project/patrushev/outputs/FAR_Trans_GSB_Final_433_v2/official_metrics.json'),
                 main=a, examples=read(STUDY / 'outputs/examples.json')['examples'],
                 dev=read(OUT / 'dev_summary.json'), gen=read(ROOT / 'hw-module-2-3/kaggle/output/manifest.json'))
 
@@ -120,14 +130,30 @@ def cards_table(data):
 
 
 def official_table(data):
-    o, name = data['o'], data['o']['final_method']
+    o, name = data['lo'], data['lo']['final_method']
     diff = lambda key: signed(o['contrasts'][f'{name}-{key}']['total']['mean_diff'], o['contrasts'][f'{name}-{key}']['total']['ci95'])
     rows = [('Popularity', 'popularity', ''), ('Content-based filtering', 'cbf', ''), ('Course Encoder (Qwen3-1.7B)', 'llmrec_encoder', diff('llmrec_encoder')),
             ('Latest Buy or Sell', 'latest_buy_or_sell', ''), ('Latest Buy', 'latest_buy', diff('latest_buy')),
-            ('Our method of 9 December', 'lr_prefix_e5_fill', diff('lr_prefix_e5_fill'))]
-    return '\n'.join(['| Method | nDCG@10 | Hits in top ten | Submitted ranker minus this method |', '|---|---:|---:|---|'] +
+            ('Our method of 9 December', 'lr_prefix_e5_fill', diff('lr_prefix_e5_fill')),
+            ('Ranker, no generated text (`team4_ranker`, non-LLM baseline)', 'team4_ranker', diff('team4_ranker')),
+            ('Ranker + original-card similarity (matched control)', 'team4_ranker_original_card', diff('team4_ranker_original_card'))]
+    return '\n'.join(['| Method | nDCG@10 | Hits in top ten | Submitted file minus this method |', '|---|---:|---:|---|'] +
                      [f"| {n} | {o['methods'][k]['ndcg_at_10']:.6f} | {o['methods'][k]['hits_per_customer']:.2f} | {d} |" for n, k, d in rows] +
-                     [f"| **Submitted ranker** | **{o['methods'][name]['ndcg_at_10']:.6f}** | **{o['methods'][name]['hits_per_customer']:.2f}** | |"])
+                     [f"| **Submitted: ranker + Qwen paraphrase (`{name}`)** | **{o['methods'][name]['ndcg_at_10']:.6f}** | "
+                      f"**{o['methods'][name]['hits_per_customer']:.2f}** | |"])
+
+
+def llm_table(data):
+    s = data['ls']
+    m, c = s['ndcg_at_10'], s['contrasts']
+    rows = []
+    for cand, loss in (('rank_qwen', 'LambdaRank'), ('binary_qwen', 'Cross-entropy'), ('blend_qwen', 'Both (sum of z-scores)')):
+        ctrl = cand.replace('_qwen', '_original')
+        mark = '**' if cand == s['chosen'] else ''
+        rows.append(f"| {mark}{loss}{mark} | {m[ctrl]:.4f} | {mark}{m[cand]:.4f}{mark} | "
+                    f"{signed(c[f'{cand}-{ctrl}']['mean_diff'], c[f'{cand}-{ctrl}']['ci95'])} | {c[f'{cand}-{ctrl}']['months_better']} of 7 |")
+    return '\n'.join(['| Loss of the ranker | Original card only | + Qwen paraphrase | Paraphrase minus original | Months better |',
+                      '|---|---:|---:|---|---:|'] + rows)
 
 
 def ablation_table(data):
@@ -147,7 +173,8 @@ def render(template, data):
     def replace(match):
         source, path, spec = match.groups()
         if source == 'table':
-            return {'cards': cards_table, 'official': official_table, 'ablation': ablation_table, 'runs': runs_figure}[path](data)
+            return {'cards': cards_table, 'official': official_table, 'ablation': ablation_table, 'runs': runs_figure,
+                    'llm': llm_table}[path](data)
         value = data[source]
         for key in path.split('/'):
             value = value[int(key)] if isinstance(value, list) else value[key]
@@ -200,7 +227,7 @@ def main():
                      footer_template='<div style="font:9px Arial;width:100%;text-align:center;color:#546966">'
                                      'GSB Final Project  /  Team 4 &nbsp; · &nbsp; <span class="pageNumber"></span>'
                                      ' / <span class="totalPages"></span></div>',
-                     margin={'top':'15mm', 'right':'18mm', 'bottom':'16mm', 'left':'18mm'})
+                     margin={'top':'14mm', 'right':'18mm', 'bottom':'14mm', 'left':'18mm'})
             browser.close()
         dest = HERE / 'team_paper.pdf'
         dest.write_bytes(temp_pdf.read_bytes())

@@ -268,6 +268,8 @@ def evaluate(args):
     for name in ('ranker.json', 'encoder.json'):
         if (pkg / 'reference_metrics' / name).exists():
             reference.update(json.loads((pkg / 'reference_metrics' / name).read_text(encoding='utf-8')))
+    if (pkg / 'reference_metrics' / 'result.json').exists():                # GSB/FKN v2 packages: one file, no Ranker
+        reference.update(json.loads((pkg / 'reference_metrics' / 'result.json').read_text(encoding='utf-8'))['metrics'])
     for m in ('latest_buy',):
         require(abs(metrics[m]['ndcg_at_10'] - reference[m]['ndcg_at_10']) < 1e-12, f'{m} differs from reference_metrics')
     run_meta = json.loads((out / 'run_meta.json').read_text(encoding='utf-8'))

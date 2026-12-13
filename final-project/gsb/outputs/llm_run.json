@@ -1,0 +1,66 @@
+{
+  "method": "team4_ranker_qwen",
+  "chosen_in_selection": "binary_qwen",
+  "package": "FAR_Trans_GSB_Final_433_v2",
+  "users": 433,
+  "files": {
+    "team4_ranker_qwen": {
+      "selection_name": "binary_qwen",
+      "variant": "card+original+qwen",
+      "losses": [
+        "binary"
+      ],
+      "file": "predictions_llm.csv",
+      "predictions_sha256": "37bc9424d40e2706b975380b835bc488882705e6aeda1e908c1ed545cd6ed2c9",
+      "rows": 4330
+    },
+    "team4_ranker_original_card": {
+      "selection_name": "binary_original",
+      "variant": "card+original",
+      "losses": [
+        "binary"
+      ],
+      "file": "predictions_llm_control.csv",
+      "predictions_sha256": "430b979d703064dc0924e05e5bde2569e09665c289f69fff5325babe1a53f93a",
+      "rows": 4330
+    }
+  },
+  "training_cohorts": [
+    "2020-02-01",
+    "2020-03-01",
+    "2020-04-01",
+    "2020-05-01",
+    "2020-06-01",
+    "2020-07-01",
+    "2020-08-01",
+    "2020-09-01",
+    "2020-10-01",
+    "2020-11-01",
+    "2020-12-01",
+    "2021-01-01",
+    "2021-02-01",
+    "2021-03-01",
+    "2021-04-01",
+    "2021-05-01",
+    "2021-06-01",
+    "2021-07-01"
+  ],
+  "training_customer_months": 9703,
+  "candidates_per_user_mean": 66.13163972286374,
+  "users_without_past_assets": 0,
+  "missing_paraphrases_official": 0,
+  "fallback": "a card without a cached paraphrase keeps its original text; every customer has at least 50 popular candidates",
+  "seconds": {
+    "training_features": 25.56,
+    "load_data": 0.66,
+    "features": 0.19,
+    "card_features_from_cached_paraphrases": 1.24,
+    "train_and_score_binary_qwen": 12.41,
+    "train_and_score_binary_original": 12.83
+  },
+  "code_sha256": {
+    "gsb_data.py": "5c8b137b924681c4bdc56e19cc0c9368abcc8484157f1b6c6e4e85cb41ce9a56",
+    "ranker.py": "b9068811edf03bd8e64c0e22c832a2ea12ed79dd750f7dae1d5ac5aa296ab86f",
+    "llm_select.py": "8c9b622531382877e712b6e121ffc97aa8bfb359a78dd46173b2a32f4d98533a"
+  }
+}
