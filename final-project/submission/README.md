@@ -43,6 +43,11 @@ with the original-card similarity only ([predictions_llm_control.csv](../gsb/out
 Official score 0.545843 against 0.549321 for the non-LLM baseline (difference −0.0035, 95% interval includes zero).
 Fallback: a card without a cached paraphrase keeps its original text (0 such cards on the official list).
 
+**Models** (all under 8 billion parameters, counted from the released weights): `Qwen/Qwen3-1.7B` revision `70d244cc`,
+2,031,739,904; `Qwen/Qwen3-Embedding-0.6B`, 595,776,512; `intfloat/multilingual-e5-base`, 278,044,162; `Qwen/Qwen3-4B` + LoRA
+revision `1cfa9a72`, 4,022,468,096 (Starchenko's score, cited in the paper). Runs with larger models in `final-project/starchenko`
+(Qwen3-8B, Qwen3-Embedding-8B, Qwen3-32B-AWQ, Qwen3-30B-A3B) are not part of the report.
+
 **Non-LLM baseline: `team4_ranker`.** LightGBM ranks the assets a customer bought before together with the assets popular at the cutoff. Features: the customer's
 own trades in the asset, recent purchases by other customers, co-purchases, prices before the cutoff, frozen mE5 card
 similarity, customer profile. No generated text is used. It was trained and selected on earlier monthly cohorts that follow

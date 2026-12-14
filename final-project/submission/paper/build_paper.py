@@ -199,7 +199,7 @@ body { font-family: Georgia, serif; color: #20323a; font-size: 10.6pt; line-heig
 h1,h2,h3,.byline,table,footer { font-family: 'Segoe UI', Arial, sans-serif; }
 h1 { color:#15323b; font-size:24pt; line-height:1.07; margin:0 0 9pt; }
 h2 { font-size:16pt; line-height:1.18; margin:12pt 0 6pt; color:#125b56; break-after:avoid; }
-h3 { font-size:12pt; margin:9pt 0 4pt; color:#16343b; break-after:avoid; }
+h3 { font-size:12pt; margin:7pt 0 3pt; color:#16343b; break-after:avoid; }
 p { margin:0 0 6pt; } .byline {font-size:10pt; color:#48605d; margin:0 0 12pt;}
 .break { break-before:page; height:0; } .break+h2 {margin-top:0;}
 table {border-collapse:collapse; width:100%; font-size:9.7pt; margin:6pt 0 9pt;}
@@ -210,7 +210,7 @@ pre {background:#f0f4f1; padding:5pt 7pt; margin:5pt 0 8pt; white-space:pre-wrap
 a {color:#126661;} blockquote { margin:5pt 0 9pt; border-left:3px solid #358478; padding:2pt 9pt;}
 .fig {margin:4pt 0 7pt; break-inside:avoid;} .fig text {font-family:'Segoe UI', Arial, sans-serif; fill:#20323a;}
 .fig .lab {font-size:11.5px;} .fig .head {font-size:11.5px; font-weight:600;} .fig .tick {font-size:10px; fill:#546966; text-anchor:middle;}
-ol {font-size:9.7pt; line-height:1.24; margin:3pt 0 2pt; padding-left:16pt;}
+ol {font-size:9.5pt; line-height:1.18; margin:2pt 0 0; padding-left:16pt;}
 """
 
 

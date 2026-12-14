@@ -38,3 +38,7 @@ customer and split into repeat and new assets, as in `official.json`.
 **Not included.** Starchenko's fine-tuned Qwen3-8B score: the adapter is not available to us. If its scores arrive
 (`llm_scores/README.md`), the same rule is applied with the 8B variants added as candidates; that would be a second
 official run and reported as such.
+
+**Addendum, 2026-12-14 (after all runs above).** The course limits graded experiments to models with fewer than 8 billion
+parameters, so the 8B variants will not be added. The models used here are Qwen/Qwen3-1.7B (2,031,739,904 parameters)
+and intfloat/multilingual-e5-base (278,044,162).
