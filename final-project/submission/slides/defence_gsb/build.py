@@ -194,7 +194,7 @@ def numbers(d):
         dlb=lo["contrasts"]["team4_ranker_qwen-latest_buy"]["total"],
         vd=ls["contrasts"]["binary_qwen-team4_ranker"], gen=d["lt"]["seconds"]["recommendation_generation"],
         train=d["lt"]["seconds"]["training_once"],
-        m8=d["mark"]["paired_labelled"]["lr_tune_llm8_e5ft-lr_tune_e5ft"],
+        m4=d["mark"]["paired_labelled"]["lr_tune_llm_e5ft-lr_tune_e5ft"],
         r0=d["examples"]["worsens"]["rankings"]["raw"]["target_rank"], r1=d["examples"]["worsens"]["rankings"]["para"]["target_rank"],
         h=d["kp"]["paired_vs"]["R_llm-R_llm_blind"], e5=d["kp"]["paired_vs"]["R_e5-e5_blend"], free=d["kp"]["users_with_free_slot"])
     return n
@@ -348,7 +348,7 @@ def make_deck(d, n):
              ("Shown", "A Qwen paraphrase gives a small gain to a text-only recommender that depends on the generation run and comes "
                        "from repeat purchases. In a ranker that sees purchase history it is not measurable."),
              ("Not shown", "That LLMs cannot help with this task. We tested one model, one prompt and one pipeline."),
-             ("Next", f"A fine-tuned Qwen3-8B repeat-purchase score (Starchenko): {sg(n['m8']['mean_diff'])} {ci(n['m8']['ci95'])} "
+             ("Next", f"A fine-tuned Qwen3-4B repeat-purchase score (Starchenko): {sg(n['m4']['mean_diff'])} {ci(n['m4']['ci95'])} "
                       "on homework dates; to be tested inside this ranker on the same seven months.")]
     for j, (head, text) in enumerate(items):
         y = 1.95 + 1.18 * j
@@ -398,14 +398,16 @@ def make_deck(d, n):
     info = [("Official list", "433 customers of the package, cutoff 1 September 2021, 60 days, 785 eligible assets. Package evaluator on every file."),
             ("Development", "The package's customer rule at monthly cutoffs Feb 2020 – Jul 2021; validation on Jan–Jul 2021, models trained only on closed label windows."),
             ("Uncertainty", "Official: 10,000 paired draws over customers. Validation: 4,000 draws keeping all months of a customer together."),
-            ("Qwen inference", f"Qwen3-1.7B, revision 70d244cc, 736 cached card prompts, up to 40 words; invalid answer → original card "
+            ("Models, all < 8B", "Qwen3-1.7B rev. 70d244cc, 2,031,739,904 parameters; Qwen3-Embedding-0.6B, 595,776,512; "
+                                 "multilingual-e5-base, 278,044,162; Qwen3-4B + LoRA rev. 1cfa9a72, 4,022,468,096."),
+            ("Qwen inference", f"736 cached card prompts, up to 40 words; invalid answer → original card "
                                f"({d['lrun']['missing_paraphrases_official']} on the official list)."),
             ("Timing", f"{d['lt']['machine']} laptop CPU: training {n['train']:.0f} s once; lists for 433 customers {n['gen']:.1f} s, no LLM at prediction time.")]
     for j, (head, desc) in enumerate(info):
-        y = 1.85 + .92 * j
+        y = 1.8 + .82 * j
         rule(s, .69, y, 11.93)
-        label(s, .72, y + .16, 2.69, .57, head, 17, TEAL, True)
-        label(s, 3.53, y + .12, 8.89, .75, desc, 16, INK)
+        label(s, .72, y + .14, 2.69, .55, head, 16, TEAL, True)
+        label(s, 3.53, y + .11, 8.89, .7, desc, 15, INK)
 
     # 13 Backup: Hybrid
     s = new_slide(deck, "Backup   /   another LLM role", "Qwen reordering 20 fill candidates does not help either", appendix=True)
@@ -422,7 +424,7 @@ def make_deck(d, n):
     # 14 Backup: contributions
     s = new_slide(deck, "Backup   /   evidence", "Contributions and reproducibility", appendix=True)
     for x, name, desc in [(.7, "Aleksei Kosychev", "Card paraphrases and embeddings on Kaggle, tests across dates and on the official list, mE5 fill, the learned ranker."),
-                          (4.82, "Mark Starchenko", "Repeat-purchase regression, test of candidate order, fine-tuned Qwen3-8B score and text encoders."),
+                          (4.82, "Mark Starchenko", "Repeat-purchase regression, test of candidate order, fine-tuned Qwen3-4B repeat-purchase score."),
                           (8.81, "Konstantin Patrushev", "Qwen3-1.7B shortlist reranking, test of customer history, error tracing, LLM-based benchmark file.")]:
         label(s, x, 1.85, 3.75, .41, name, 18, TEAL, True)
         label(s, x, 2.35, 3.75, 1.3, desc, 15, INK)
@@ -525,13 +527,14 @@ def notes(n):
         ("Марк", "5:20–6:00", "Вывод",
          f"Итог. На бенчмарк мы сдаём вариант с LLM, как просит курс; он заметно выше Latest Buy и бейзлайнов курса. Но сам пересказ надёжной пользы "
          f"не показал: в текстовом поиске прирост мал и зависит от генерации, а внутри ранкера его не видно. Это вывод про эту модель, этот промпт и "
-         f"этот конвейер, а не про LLM вообще. Следующий сигнал, который стоит проверить, — дообученная Qwen3-8B, оценивающая повторную покупку: "
-         f"на домашних датах она добавила регрессии {ru_sg(n['m8']['mean_diff'])}. Спасибо.",
-         "Результат 8B — домашний: одно из окон начинается 1 сентября 2021 года, поэтому это не независимая проверка.",
+         f"этот конвейер, а не про LLM вообще. Следующий сигнал, который стоит проверить, — дообученная Qwen3-4B, оценивающая повторную покупку: "
+         f"на домашних датах она добавила регрессии {ru_sg(n['m4']['mean_diff'])}. Спасибо.",
+         "Все модели меньше 8 млрд параметров, список с числом параметров — на резервном слайде 12. Результат 4B — домашний: одно из окон "
+         "начинается 1 сентября 2021 года, поэтому это не независимая проверка.",
          f"To conclude. As the course asks, our benchmark file is LLM-based, and it is well above Latest Buy and the course baselines. But the paraphrase "
          f"itself showed no reliable benefit: in text retrieval the gain is small and depends on the generation run, and inside the ranker it is not "
          f"measurable. This is a finding about this model, prompt and pipeline, not about LLMs in general. The next signal worth testing is a fine-tuned "
-         f"Qwen3-8B repeat-purchase score, which added {en_sg(n['m8']['mean_diff'])} to the regression on homework dates. Thank you."),
+         f"Qwen3-4B repeat-purchase score, which added {en_sg(n['m4']['mean_diff'])} to the regression on homework dates. Thank you."),
         ("Команда", "Резерв", "Все методы на официальном списке",
          "Полная таблица на официальном списке: бейзлайны курса, наш метод 9 декабря, ранкер без LLM, его контроль и сданный вариант. "
          "Все значения посчитаны оценщиком из пакета.",
@@ -541,7 +544,7 @@ def notes(n):
          "текст, что в паре B, поэтому это устойчивость во времени, а не между генерациями.",
          "Первый интервал 97,5% из-за двух основных сравнений в том исследовании.", ""),
         ("Команда", "Резерв", "Протокол",
-         "Официальный список, разработочные месяцы, бутстрэп, правило замены пропущенных пересказов и время работы.",
+         "Официальный список, разработочные месяцы, бутстрэп, модели с числом параметров (все меньше 8 млрд), правило замены пропущенных пересказов и время работы.",
          "Все веса и выбор метода используют метки, закончившиеся до даты прогноза.", ""),
         ("Константин", "Резерв", "Hybrid на пакете GSB",
          f"Мой опыт из HW3 на пакете GSB: Qwen3-1.7B переставляет 20 кандидатов в свободных местах после префикса Latest Buy. Свободные места есть "
